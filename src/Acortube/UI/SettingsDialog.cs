@@ -13,7 +13,7 @@ public sealed class SettingsDialog : DialogWindow
     private readonly Settings _s;
     private readonly ComboBox _lang, _nameCombo, _cookies;
     private readonly TextBox _dir, _nameEdit, _rate, _subDefault;
-    private readonly NumericUpDown _concurrent, _subsInterval;
+    private readonly Stepper _concurrent, _subsInterval;
     private readonly CheckBox _meta, _audioTags, _audioClean, _compat, _overwrite, _delPartials, _subDefaultAuto,
         _plFolder, _plNumber, _plPrefer, _subsAuto, _closeTray, _autoUpdate, _clipboard, _notify;
     private readonly List<string> _langCodes = new() { Auto };
@@ -64,7 +64,7 @@ public sealed class SettingsDialog : DialogWindow
             Kit.Hint(T("yt-dlp 출력 템플릿 문법을 그대로 써요. 예: %(uploader)s/%(title)s.%(ext)s"), 150)));
 
         // 다운로드
-        _concurrent = new NumericUpDown { Minimum = 1, Maximum = 5, Value = settings.MaxConcurrent, Increment = 1, FormatString = "0", Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
+        _concurrent = new Stepper(1, 5, settings.MaxConcurrent, T("동시 다운로드 수"));
         _rate = new TextBox { Text = settings.RateLimit, Watermark = T("비워두면 제한 없음 (예: 5M, 800K)") };
         _meta = Kit.Check(T("영상 파일에 제목·채널 등 메타데이터 넣기"), settings.EmbedMetadata);
         _audioTags = Kit.Check(T("음원에 태그 넣기"), settings.AudioTagsDefault);
@@ -96,11 +96,7 @@ public sealed class SettingsDialog : DialogWindow
 
         // 구독 (자동 백업)
         _subsAuto = Kit.Check(T("구독한 채널·재생목록의 새 영상을 자동으로 확인"), settings.SubsAutoCheck);
-        _subsInterval = new NumericUpDown
-        {
-            Minimum = 1, Maximum = 24, Increment = 1, FormatString = "0", Width = 120, HorizontalAlignment = HorizontalAlignment.Left,
-            Value = Math.Clamp(settings.SubsIntervalHours, 1, 24),
-        };
+        _subsInterval = new Stepper(1, 24, settings.SubsIntervalHours, T("확인 간격"));
         var intervalRow = Kit.Row(8, _subsInterval, Kit.Text(T(" 시간마다").Trim(), "muted"));
         _closeTray = Kit.Check(T("창을 닫아도 트레이에서 계속 실행"), settings.CloseToTray);
         body.Children.Add(Kit.Group(T("구독 (자동 백업)"), _subsAuto, Kit.FormRow(T("확인 간격"), intervalRow), _closeTray,
@@ -148,7 +144,7 @@ public sealed class SettingsDialog : DialogWindow
         var tpl = (_nameEdit.Text ?? "").Trim();
         if (!tpl.Contains("%(ext)s")) tpl = (tpl.Length > 0 ? tpl : "%(title)s [%(id)s]") + ".%(ext)s";
         s.FilenameTemplate = tpl;
-        s.MaxConcurrent = (int)(_concurrent.Value ?? 2);
+        s.MaxConcurrent = _concurrent.Value;
         s.RateLimit = (_rate.Text ?? "").Trim();
         s.EmbedMetadata = _meta.IsOn();
         s.AudioTagsDefault = _audioTags.IsOn();
@@ -166,7 +162,7 @@ public sealed class SettingsDialog : DialogWindow
         s.ClipboardAutofetch = _clipboard.IsOn();
         s.NotifyOnFinish = _notify.IsOn();
         s.SubsAutoCheck = _subsAuto.IsOn();
-        s.SubsIntervalHours = (int)(_subsInterval.Value ?? 3);
+        s.SubsIntervalHours = _subsInterval.Value;
         s.CloseToTray = _closeTray.IsOn();
         s.Save();
         return true;

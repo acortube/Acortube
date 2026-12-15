@@ -351,9 +351,9 @@ public class CoreTests
     [Fact]
     public void VersionAndAboutText()
     {
-        Assert.Equal("0.3.1", AppInfo.Version);
+        Assert.Equal("0.3.2", AppInfo.Version);
         Assert.Equal("베타", AppInfo.Stage);
-        Assert.Equal("0.3.1 (베타)", AppInfo.VersionText());
+        Assert.Equal("0.3.2 (베타)", AppInfo.VersionText());
         var d = new Deps
         {
             YtDlp = new Tool("yt-dlp", "/x/yt-dlp", managed: true) { Version = "2026.10.26" },
@@ -362,7 +362,7 @@ public class CoreTests
         Assert.Equal("2026.10.26 · Acortube 폴더", AboutDialog.ToolLine(d.YtDlp));
         Assert.Equal("없음", AboutDialog.ToolLine(d.Ffmpeg));
         var t = AboutDialog.ReportText(d);
-        Assert.StartsWith("Acortube 0.3.1 (베타)", t);
+        Assert.StartsWith("Acortube 0.3.2 (베타)", t);
         Assert.Contains("yt-dlp: 2026.10.26", t);
         Assert.Contains("ffmpeg: 없음", t);
     }

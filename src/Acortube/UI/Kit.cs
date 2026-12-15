@@ -286,3 +286,98 @@ public sealed class LogDialog : DialogWindow
     public static Task Show(Window owner, string title, IEnumerable<string> lines) =>
         new LogDialog(title, lines).ShowFor(owner);
 }
+
+/// <summary>
+/// 숫자 조절기: [−] 값 [+]. 누르고 있으면 계속 바뀌고, 끝값에서는 그쪽 버튼이 꺼진다.
+/// 키보드 ↑↓(또는 ←→)와 마우스 휠로도 바꿀 수 있다.
+/// </summary>
+public sealed class Stepper : Border
+{
+    private readonly RepeatButton _minus, _plus;
+    private readonly TextBlock _text;
+    private int _value;
+
+    public int Minimum { get; }
+    public int Maximum { get; }
+    public event Action<int>? ValueChanged;
+
+    // Border 를 물려받았으니 App.axaml 의 "Border.stepper" 스타일을 그대로 쓴다
+    protected override Type StyleKeyOverride => typeof(Border);
+
+    public Stepper(int minimum, int maximum, int value, string name)
+    {
+        Minimum = minimum;
+        Maximum = maximum;
+        _minus = MakeButton("minus", T("줄이기"), -1);
+        _plus = MakeButton("plus", T("늘리기"), +1);
+        _text = new TextBlock
+        {
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            FontSize = 14, FontWeight = FontWeight.SemiBold, Foreground = Look.Brush(Look.Text),
+        };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("32,44,32") };
+        Grid.SetColumn(_text, 1);
+        Grid.SetColumn(_plus, 2);
+        grid.Children.Add(_minus);
+        grid.Children.Add(_text);
+        grid.Children.Add(_plus);
+        Child = grid;
+        Classes.Add("stepper");
+        Height = 34;
+        HorizontalAlignment = HorizontalAlignment.Left;
+        Focusable = true;
+        AutomationProperties.SetName(this, name);
+        SetValue(value, notify: false);
+    }
+
+    public int Value
+    {
+        get => _value;
+        set => SetValue(value, notify: true);
+    }
+
+    private RepeatButton MakeButton(string icon, string tip, int delta)
+    {
+        var b = new RepeatButton
+        {
+            Content = Icons.Make(icon, Look.Icon, 16, 2), Padding = new Thickness(0), Width = 32, Height = 34,
+            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+            Delay = 400, Interval = 90, Focusable = false,
+        };
+        b.Classes.Add("stepperBtn");
+        ToolTip.SetTip(b, tip);
+        AutomationProperties.SetName(b, tip);
+        b.Click += (_, _) => Value += delta;
+        return b;
+    }
+
+    private void SetValue(int v, bool notify)
+    {
+        v = Math.Clamp(v, Minimum, Maximum);
+        bool changed = v != _value;
+        _value = v;
+        _text.Text = v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _minus.IsEnabled = v > Minimum;
+        _plus.IsEnabled = v < Maximum;
+        if (changed && notify) ValueChanged?.Invoke(v);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        int d = e.Key switch { Key.Up or Key.Right or Key.Add or Key.OemPlus => 1, Key.Down or Key.Left or Key.Subtract or Key.OemMinus => -1, _ => 0 };
+        if (d != 0) { Value += d; e.Handled = true; }
+        base.OnKeyDown(e);
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y != 0) { Value += e.Delta.Y > 0 ? 1 : -1; e.Handled = true; }
+        base.OnPointerWheelChanged(e);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        Focus();
+        base.OnPointerPressed(e);
+    }
+}

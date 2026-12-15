@@ -1,9 +1,9 @@
 ﻿; Acortube 설치 마법사 (Inno Setup 6)
 ; build_installer.bat 이 dotnet publish 후 자동으로 컴파일합니다.
-; 직접 컴파일: ISCC.exe /DMyAppVersion=0.3.1 installer\Acortube.iss
+; 직접 컴파일: ISCC.exe /DMyAppVersion=0.3.2 installer\Acortube.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.3.1"
+  #define MyAppVersion "0.3.2"
 #endif
 #define MyAppName "Acortube"
 #define MyAppExe "Acortube.exe"

@@ -35,6 +35,7 @@ public sealed class TableView<T> : DockPanel where T : class
         _list = new ListBox
         {
             Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(0),   // 둥글면 첫 줄 위쪽만 깎여 보인다
             ItemTemplate = new FuncDataTemplate<T>((item, _) =>
             {
                 var g = new Grid { ColumnDefinitions = new ColumnDefinitions(_columns), ColumnSpacing = 12, Background = Brushes.Transparent };

@@ -457,5 +457,7 @@
 "체크를 끄면 확인하지 않아요": "Uncheck one to stop checking it",
 "사용한 도구: yt-dlp(Unlicense), FFmpeg(LGPL/GPL), .NET(MIT), Avalonia(MIT). 각 도구는 자기 라이선스를 따라요.": "Tools used: yt-dlp (Unlicense), FFmpeg (LGPL/GPL), .NET (MIT), Avalonia (MIT). Each tool follows its own license.",
 "예": "Yes",
-"아니요": "No"
+"아니요": "No",
+"줄이기": "Decrease",
+"늘리기": "Increase"
 }
