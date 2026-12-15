@@ -5,9 +5,316 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using static Acortube.Core.I18n;
 
 namespace Acortube.UI;
+
+/// <summary>
+/// 구독 저장 폴더: [찾아보기]로 고르면 그 폴더에 바로, 이름만 두면 기본 저장 위치 안의 그 이름 폴더에 받는다.
+/// </summary>
+public sealed class SubFolderBox : StackPanel
+{
+    private readonly TextBox _box;
+    private readonly TextBlock _hint;
+    private readonly string _baseDir;
+
+    public SubFolderBox(string folder, string baseDir)
+    {
+        _baseDir = baseDir;
+        Spacing = 6;
+        _box = new TextBox { Text = folder, Watermark = T("비우면 채널·재생목록 이름") };
+        var browse = Kit.Btn(T("찾아보기"), click: Browse);
+        browse.Margin = new Thickness(8, 0, 0, 0);
+        var row = new DockPanel();
+        DockPanel.SetDock(browse, Dock.Right);
+        row.Children.Add(browse);
+        row.Children.Add(_box);
+        _hint = Kit.Text("", "small", wrap: true);
+        _box.TextChanged += (_, _) => UpdateHint();
+        Children.Add(row);
+        Children.Add(_hint);
+        UpdateHint();
+    }
+
+    public string Value => (_box.Text ?? "").Trim();
+
+    private void UpdateHint()
+    {
+        var v = Value;
+        _hint.Text = Path.IsPathRooted(v)
+            ? T("이 폴더에 바로 받아요.")
+            : T("{base} 안의 이 폴더에 받아요.", ("base", _baseDir));
+    }
+
+    private async void Browse()
+    {
+        var top = TopLevel.GetTopLevel(this);
+        if (top == null) return;
+        var v = Value;
+        var startPath = Path.IsPathRooted(v) && Directory.Exists(v) ? v : _baseDir;
+        var start = await top.StorageProvider.TryGetFolderFromPathAsync(startPath);
+        var res = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = T("저장 폴더 선택"), SuggestedStartLocation = start, AllowMultiple = false,
+        });
+        var path = res.FirstOrDefault()?.TryGetLocalPath();
+        if (!string.IsNullOrEmpty(path)) _box.Text = path;
+    }
+}
+
+/// <summary>자막 언어 여러 개 고르기: 버튼을 누르면 자주 쓰는 언어 목록이 체크박스로 펼쳐진다.</summary>
+public sealed class LangPicker : Button
+{
+    private readonly List<(string Code, CheckBox Box)> _boxes = new();
+    private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+
+    public event Action? Changed;
+
+    // Button 을 물려받았으니 Button 모양(템플릿)을 그대로 쓴다
+    protected override Type StyleKeyOverride => typeof(Button);
+
+    public LangPicker(string codes)
+    {
+        Classes.Add("picker");
+        var chosen = codes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var all = Langs.Common.ToList();
+        foreach (var c in chosen) if (!all.Contains(c)) all.Add(c);   // 예전에 직접 쓴 코드도 남긴다
+        var list = new StackPanel { Spacing = 2 };
+        foreach (var code in all)
+        {
+            var cb = new CheckBox { Content = Langs.Label(code), IsChecked = chosen.Contains(code), MinWidth = 220 };
+            cb.IsCheckedChanged += (_, _) => { UpdateLabel(); Changed?.Invoke(); };
+            _boxes.Add((code, cb));
+            list.Children.Add(cb);
+        }
+        var none = Kit.Btn(T("모두 끄기"), "ghost", click: () => { foreach (var (_, b) in _boxes) b.IsChecked = false; });
+        none.HorizontalAlignment = HorizontalAlignment.Left;
+        var content = Kit.Col(8, new ScrollViewer { Content = list, MaxHeight = 320 }, none);
+        Flyout = new Flyout { Content = content, Placement = PlacementMode.BottomEdgeAlignedLeft };
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        var chevron = Icons.Make("chevron", Look.Muted, 14);
+        var dock = new DockPanel();
+        DockPanel.SetDock(chevron, Dock.Right);
+        dock.Children.Add(chevron);
+        dock.Children.Add(_label);
+        Content = dock;
+        UpdateLabel();
+    }
+
+    public string Value => string.Join(",", _boxes.Where(b => b.Box.IsOn()).Select(b => b.Code));
+
+    private void UpdateLabel()
+    {
+        var names = _boxes.Where(b => b.Box.IsOn()).Select(b => Langs.BaseName(b.Code)).ToList();
+        _label.Text = names.Count == 0 ? T("자막 없음") : string.Join(", ", names);
+        _label.Foreground = Look.Brush(names.Count == 0 ? Look.Muted : Look.Text);
+        Avalonia.Automation.AutomationProperties.SetName(this, T("자막 언어") + ": " + _label.Text);
+    }
+}
+
+/// <summary>
+/// 구독마다 받을 설정: 툴바에서 고르는 것 전부 (형식, 자막·더빙, 태그).
+/// 영상마다 다른 값(직접 쓴 태그, 구간)은 구독에 맞지 않아 넣지 않는다.
+/// </summary>
+public sealed class SubOptionsPanel : StackPanel
+{
+    private readonly ComboBox _mode, _quality, _format, _subMode;
+    private readonly TextBlock _qualityLabel, _subModeHint;
+    private readonly CheckBox _compat, _autoSubs, _tags, _smart, _cover;
+    private readonly LangPicker _subLangs;
+    private readonly ComboBox _dub;
+    private readonly List<string> _dubKeys = new() { "" };
+    private readonly Grid _compatRow;
+    private readonly List<object> _qualityKeys = new();
+    private readonly List<string> _formatKeys = new();
+    private static readonly string[] SubModes = { "embed", "file", "both" };
+    private readonly DownloadOptions _start;
+
+    public SubOptionsPanel(DownloadOptions start)
+    {
+        _start = start;
+        Spacing = 12;
+        bool audio = start.Mode == "audio";
+
+        // 형식
+        _mode = new ComboBox { ItemsSource = new[] { T("영상"), T("오디오") }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        _quality = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        _format = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        _qualityLabel = Kit.Text(T("화질"), "muted");
+        _qualityLabel.VerticalAlignment = VerticalAlignment.Center;
+        _compat = Kit.Check(T("편집 호환 (H.264) 우선"), start.CompatH264);
+        var qRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
+        Grid.SetColumn(_quality, 1);
+        qRow.Children.Add(_qualityLabel);
+        qRow.Children.Add(_quality);
+        _compatRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
+        Grid.SetColumn(_compat, 1);
+        _compatRow.Children.Add(_compat);
+
+        // 자막·더빙
+        _subLangs = new LangPicker(start.SubLangs);
+        _autoSubs = Kit.Check(T("올린 자막이 없으면 자동 생성 자막 받기"), start.AutoSubs);
+        _subMode = new ComboBox
+        {
+            ItemsSource = new[] { T("영상에 넣기"), T(".srt 파일로 따로 저장"), T("둘 다") },
+            SelectedIndex = Math.Max(0, Array.IndexOf(SubModes, start.SubMode)), HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        _subModeHint = Kit.Text(T("음원 파일에는 자막을 넣을 수 없어서 .srt 파일로 저장돼요."), "small", wrap: true);
+        _subModeHint.Margin = new Thickness(100, 0, 0, 0);
+        var dubLabels = new List<string> { T("원본 음성 (기본)") };
+        foreach (var c in Langs.Common) { _dubKeys.Add(c); dubLabels.Add(Langs.Label(c)); }
+        var curDub = (start.DubLang ?? "").Trim();
+        if (curDub.Length > 0 && !_dubKeys.Contains(curDub)) { _dubKeys.Add(curDub); dubLabels.Add(Langs.Label(curDub)); }
+        _dub = new ComboBox { ItemsSource = dubLabels, SelectedIndex = Math.Max(0, _dubKeys.IndexOf(curDub)), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var autoRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
+        Grid.SetColumn(_autoSubs, 1);
+        autoRow.Children.Add(_autoSubs);
+
+        // 태그
+        _tags = Kit.Check(T("태그 넣기"), audio ? start.AudioTags : start.EmbedMetadata);
+        _smart = Kit.Check(T("태그 자동 정리 ('아티스트 - 곡명' 나누기, 꼬리표 지우기)"), start.TagSmart);
+        _cover = Kit.Check("", start.EmbedThumbnail);
+        _tags.IsCheckedChanged += (_, _) => UpdateEnabled();
+
+        _mode.SelectedIndex = audio ? 1 : 0;
+        Fill(start);
+        _mode.SelectionChanged += (_, _) => Fill(Result());
+        _format.SelectionChanged += (_, _) => UpdateEnabled();
+
+        Children.Add(Kit.Group(T("형식"),
+            Kit.FormRow(T("종류"), _mode, 100), qRow, Kit.FormRow(T("포맷"), _format, 100), _compatRow));
+        Children.Add(Kit.Group(T("자막/더빙"),
+            Kit.FormRow(T("자막 언어"), _subLangs, 100), autoRow,
+            Kit.FormRow(T("자막 저장"), _subMode, 100), _subModeHint,
+            Kit.FormRow(T("더빙 언어"), _dub, 100),
+            Kit.Hint(T("영상마다 다르고, 고른 언어 음성이 없는 영상은 원본 음성으로 받아요."), 100)));
+        Children.Add(Kit.Group(T("태그"), _tags, _smart, _cover));
+    }
+
+    private bool Audio => _mode.SelectedIndex == 1;
+
+    /// <summary>종류에 맞게 화질(음질)·포맷 목록을 채운다. 이전에 고른 값이 있으면 유지.</summary>
+    private void Fill(DownloadOptions o)
+    {
+        _qualityKeys.Clear();
+        _formatKeys.Clear();
+        var qLabels = new List<string>();
+        var fLabels = new List<string>();
+        if (Audio)
+        {
+            _qualityLabel.Text = T("음질");
+            foreach (var (key, label) in DownloadOptions.AudioQualities) { _qualityKeys.Add(key); qLabels.Add(label); }
+            foreach (var (key, label) in DownloadOptions.AudioFormats) { _formatKeys.Add(key); fLabels.Add(label); }
+        }
+        else
+        {
+            _qualityLabel.Text = T("화질");
+            _qualityKeys.Add(0);
+            qLabels.Add(T("최고 화질"));
+            foreach (var h in DownloadOptions.HeightChoices) { _qualityKeys.Add(h); qLabels.Add(T("최대 {label}", ("label", DownloadOptions.HeightLabel(h)))); }
+            foreach (var c in DownloadOptions.VideoContainers) { _formatKeys.Add(c); fLabels.Add(c.ToUpperInvariant()); }
+        }
+        _quality.ItemsSource = qLabels;
+        _format.ItemsSource = fLabels;
+        if (Audio)
+        {
+            var q = string.IsNullOrEmpty(o.AudioQuality) ? "0" : o.AudioQuality;
+            _quality.SelectedIndex = Math.Max(0, _qualityKeys.IndexOf(q));
+            _format.SelectedIndex = Math.Max(0, _formatKeys.IndexOf(o.AudioFormat));
+        }
+        else
+        {
+            int want = o.MaxHeight;
+            int idx = _qualityKeys.IndexOf(want);
+            if (idx < 0 && want > 0)   // 목록에 없는 화질이면 그보다 낮은 것 중 가장 높은 것
+            {
+                var lower = DownloadOptions.HeightChoices.Where(h => h <= want).ToList();
+                idx = lower.Count > 0 ? _qualityKeys.IndexOf(lower.Max()) : 0;
+            }
+            _quality.SelectedIndex = Math.Max(0, idx);
+            _format.SelectedIndex = Math.Max(0, _formatKeys.IndexOf(o.Container));
+        }
+        _cover.Content = Audio ? T("앨범 커버 넣기 (영상 썸네일)") : T("표지 이미지 넣기 (영상 썸네일)");
+        UpdateEnabled();
+    }
+
+    private void UpdateEnabled()
+    {
+        bool audio = Audio;
+        // FLAC·WAV·원본은 음질을 고를 게 없다
+        bool qOn = !audio || (_format.SelectedIndex >= 0 && DownloadOptions.LossyAudio.Contains(_formatKeys[_format.SelectedIndex]));
+        _quality.IsEnabled = qOn;
+        ToolTip.SetTip(_quality, qOn ? null : T("무손실·원본 형식은 음질을 고르지 않아요"));
+        _compatRow.IsVisible = !audio;
+        _subMode.IsEnabled = !audio;            // 음원은 자막을 파일로만
+        _subModeHint.IsVisible = audio;
+        _smart.IsEnabled = _tags.IsOn();
+        _cover.IsEnabled = _tags.IsOn();
+    }
+
+    /// <summary>처음 옵션에 고른 값을 덮어쓴 결과. 다른 종류의 값은 처음 그대로 둔다.</summary>
+    public DownloadOptions Result()
+    {
+        int qi = Math.Max(0, _quality.SelectedIndex), fi = Math.Max(0, _format.SelectedIndex);
+        bool audio = Audio, tags = _tags.IsOn();
+        var q = _qualityKeys.Count > qi ? _qualityKeys[qi] : null;
+        var f = _formatKeys.Count > fi ? _formatKeys[fi] : null;
+        var subLangs = _subLangs.Value;
+        var dub = _dubKeys[Math.Max(0, _dub.SelectedIndex)];
+        var subMode = SubModes[Math.Max(0, _subMode.SelectedIndex)];
+        bool autoSubs = _autoSubs.IsOn(), compat = _compat.IsOn(), smart = _smart.IsOn(), cover = _cover.IsOn();
+        return _start.With(o =>
+        {
+            o.Mode = audio ? "audio" : "video";
+            if (audio)
+            {
+                if (q is string aq) o.AudioQuality = aq;
+                if (f != null) o.AudioFormat = f;
+                o.AudioTags = tags;
+            }
+            else
+            {
+                if (q is int h) o.MaxHeight = h;
+                if (f != null) o.Container = f;
+                o.EmbedMetadata = tags;
+                o.AudioTags = tags;
+            }
+            o.CompatH264 = compat;
+            o.SubLangs = subLangs;
+            o.AutoSubs = autoSubs;
+            o.SubMode = subMode;
+            o.DubLang = dub;
+            o.TagSmart = tags && smart;
+            o.EmbedThumbnail = cover;
+            o.TagValues = null;
+        });
+    }
+}
+
+/// <summary>이미 구독한 항목의 받을 설정 바꾸기.</summary>
+public sealed class SubOptionsDialog : DialogWindow
+{
+    public SubOptionsPanel Panel { get; }
+
+    public SubFolderBox Folder { get; }
+
+    public SubOptionsDialog(Subscription sub, DownloadOptions current, string baseDir) : base(T("받을 설정 바꾸기"), 520)
+    {
+        MaxHeight = 900;
+        Panel = new SubOptionsPanel(current);
+        Folder = new SubFolderBox(sub.Folder.Length > 0 ? sub.Folder : sub.Title, baseDir);
+        SetBody(new ScrollViewer
+        {
+            Content = Kit.Col(12, Kit.Text(sub.DisplayTitle(), "title", wrap: true),
+                Kit.Group(T("저장 폴더"), Folder), Panel,
+                Kit.Text(T("앞으로 찾는 새 영상부터 이 설정으로 받아요."), "small", wrap: true)),
+        });
+        AddOk(T("저장"));
+        AddCancel();
+    }
+}
 
 /// <summary>구독 추가: 처음에 무엇을 받을지, 쇼츠·라이브 제외, 저장 폴더.</summary>
 public sealed class SubscribeDialog : DialogWindow
@@ -15,10 +322,12 @@ public sealed class SubscribeDialog : DialogWindow
     private readonly RadioButton _future, _recent, _all;
     public CheckBox SkipShorts { get; }
     public CheckBox SkipLive { get; }
-    public TextBox Folder { get; }
+    public SubFolderBox Folder { get; }
+    public SubOptionsPanel Options { get; }
 
-    public SubscribeDialog(string url, string kind, string title, string summary, string baseDir) : base(T("구독하기"), 520)
+    public SubscribeDialog(string url, string kind, string title, DownloadOptions options, string baseDir) : base(T("구독하기"), 920)
     {
+        MaxHeight = 900;
         var head = Kit.Text(title.Length > 0 ? title : url, "title", wrap: true);
         var kindText = kind == "channel" ? T("채널") : T("재생목록");
         var sub = Kit.Text($"{kindText} · {url}", "muted", wrap: true);
@@ -30,12 +339,18 @@ public sealed class SubscribeDialog : DialogWindow
         };
         SkipShorts = Kit.Check(T("쇼츠 제외"), true);
         SkipLive = Kit.Check(T("지난 라이브 방송 제외"), true);
-        Folder = new TextBox { Text = title, Watermark = T("비우면 채널·재생목록 이름") };
-        SetBody(Kit.Col(10, head, sub, Kit.Text(T("처음 구독할 때")), _future, _recent, _all,
-            Kit.Row(16, SkipShorts, SkipLive),
-            Kit.FormRow(T("저장 폴더"), Folder, 100),
-            Kit.Text(T("{base} 안의 이 폴더에 받아요.", ("base", baseDir)), "small", wrap: true),
-            Kit.Text(T("받을 설정: {summary} (지금 위쪽 툴바에서 고른 설정)", ("summary", summary)), "small", wrap: true)));
+        Folder = new SubFolderBox(title, baseDir);
+        Options = new SubOptionsPanel(options);
+
+        var left = Kit.Col(12,
+            Kit.Group(T("처음 구독할 때"), _future, _recent, _all, Kit.Row(16, SkipShorts, SkipLive)),
+            Kit.Group(T("저장 폴더"), Folder),
+            Kit.Text(T("받을 설정의 처음 값은 지금 툴바 설정이에요. 나중에 오른쪽 클릭 → [받을 설정 바꾸기]로 바꿀 수 있어요."), "small", wrap: true));
+        var cols = new Grid { ColumnDefinitions = new ColumnDefinitions("*,20,*") };
+        Grid.SetColumn(Options, 2);
+        cols.Children.Add(left);
+        cols.Children.Add(Options);
+        SetBody(new ScrollViewer { Content = Kit.Col(12, head, sub, cols) });
         AddOk(T("구독하기"));
         AddCancel();
     }
@@ -59,7 +374,6 @@ public sealed class SubscriptionsView : DockPanel
     private readonly TextBlock _empty;
 
     public event Action<string>? AddRequested;
-    public event Action<string>? ResetOptionsRequested;
 
     public static string Ago(string iso)
     {
@@ -194,8 +508,11 @@ public sealed class SubscriptionsView : DockPanel
         AddRequested?.Invoke(url);
     }
 
-    public string FolderOf(Subscription s) =>
-        Path.Combine(_baseDir(), Utils.SanitizeFilename(s.Folder.Length > 0 ? s.Folder : s.Title));
+    public string FolderOf(Subscription s)
+    {
+        var f = s.Folder.Length > 0 ? s.Folder : s.Title;
+        return Path.IsPathRooted(f) ? f : Path.Combine(_baseDir(), Utils.SanitizeFilename(f));
+    }
 
     private void OpenFolder(Subscription s)
     {
@@ -209,11 +526,25 @@ public sealed class SubscriptionsView : DockPanel
         {
             (T("지금 확인"), () => _checker.Check(new[] { s }), !_checker.IsChecking(s.Id)),
             (T("저장 폴더 열기"), () => OpenFolder(s), true),
-            (T("지금 툴바 설정으로 바꾸기"), () => ResetOptionsRequested?.Invoke(s.Id), true),
+            (T("받을 설정 바꾸기…"), () => EditOptions(s), true),
             (T("주소 복사"), () => _ = Kit.CopyText(this, s.Url), true),
             (null, null, true),
             (T("구독 취소"), () => Unsubscribe(s), true),
         }, PlacementMode.Pointer);
+    }
+
+    private async void EditOptions(Subscription s)
+    {
+        if (Owner == null) return;
+        DownloadOptions current;
+        try { current = DownloadOptions.FromJson(s.Options); }
+        catch (Exception) { current = new DownloadOptions(); }
+        var dlg = new SubOptionsDialog(s, current, _baseDir());
+        if (!await dlg.ShowFor(Owner)) return;
+        s.Options = dlg.Panel.Result().ToJson();
+        s.Folder = dlg.Folder.Value;
+        _store.Save();
+        Reload();
     }
 
     private async void Unsubscribe(Subscription s)

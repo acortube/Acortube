@@ -34,6 +34,7 @@ public sealed partial class MainWindow
     private TagState _tagState = new();         // 음원 태그 (영상마다)
     private TagState _vtagState = new();        // 영상(MP4 등) 태그 (영상마다)
     private bool _autoPending;                  // '바로 받기'로 불러온 링크인지
+    private bool _setupPending;                 // 불러오면 설정 창을 띄울지 ('바로 받기' 끔)
     private bool _panelOpen;
     private bool _loadingUi;
     private string _filter = "all";
@@ -116,6 +117,7 @@ public sealed partial class MainWindow
         _loadingUi = true;
         _mode.Select(s.Mode);
         _autoToggle.IsChecked = s.AutoDownload;
+        UpdateToolbarMode();
         UpdateDestChip();
         FillFormatCombo();
         FillQualityCombo();
@@ -373,7 +375,7 @@ public sealed partial class MainWindow
         if (first.Length > 0 && Utils.IsUrl(first))
         {
             _urlEdit.Text = first;
-            _autoPending = _autoToggle.IsChecked == true;
+            SetPending();
             Fetch();
         }
         else
@@ -384,18 +386,34 @@ public sealed partial class MainWindow
 
     private void FetchClicked()
     {
-        _autoPending = false;   // 직접 입력해서 누른 건 먼저 보고 고르기
+        SetPending();
         Fetch();
+    }
+
+    private bool AutoOn => _autoToggle.IsChecked == true;
+
+    /// <summary>사용자가 직접 넣은 링크: 켜져 있으면 바로 받고, 꺼져 있으면 설정 창을 띄운다.</summary>
+    private void SetPending()
+    {
+        _autoPending = AutoOn;
+        _setupPending = !AutoOn;
     }
 
     private void OnAutoToggled()
     {
+        UpdateToolbarMode();
         if (_loadingUi) return;
-        bool on = _autoToggle.IsChecked == true;
+        bool on = AutoOn;
         _settings.AutoDownload = on;
         _settings.Save();
-        _statusMsg.Text = on ? T("바로 받기 켬 - 링크를 붙여넣으면 지금 설정으로 바로 받아요")
-            : T("바로 받기 끔 - 링크를 붙여넣으면 정보를 먼저 보여줘요");
+        _statusMsg.Text = on ? T("바로 받기 켬 - 링크를 붙여넣으면 위 설정으로 바로 받아요")
+            : T("바로 받기 끔 - 링크를 붙여넣으면 받기 전에 설정 창이 떠요");
+    }
+
+    private void UpdateToolbarMode()
+    {
+        bool on = AutoOn;
+        _fmtGroup.IsVisible = on;
     }
 
     private void OpenPanel(bool focus = false)
@@ -417,6 +435,7 @@ public sealed partial class MainWindow
             FetchUiIdle();
         }
         _autoPending = false;
+        _setupPending = false;
         _panelOpen = false;
         _urlEdit.Text = "";
         ShowNotice("");
@@ -509,6 +528,26 @@ public sealed partial class MainWindow
             _statusMsg.Text = T("불러왔어요");
             return;
         }
+        if (_setupPending)   // '바로 받기' 끔: 목록에 카드를 만들지 않고 설정 창만 띄운다
+        {
+            _setupPending = false;
+            _autoPending = false;
+            _panelOpen = false;
+            _urlEdit.Text = "";
+            UpdatePanelState();
+            _statusMsg.Text = T("불러왔어요");
+            var temp = new ReadyItem(info, url, IsSubscribed);
+            FreshState(temp);
+            if (!temp.CanDownload())
+            {
+                _toasts.Show("warn", T("받을 수 없는 영상이에요"), info.Title, 5000);
+                return;
+            }
+            await OpenSetupAsync(temp);
+            temp.Alive = false;
+            if (_sel == temp) SelectReady(_ready.FirstOrDefault(), store: false);
+            return;
+        }
         var item = AddReady(info, url);
         _statusMsg.Text = T("불러왔어요 - 목록의 [다운로드]를 눌러 받으세요");
         if (_autoPending)   // '바로 받기': 카드를 거치지 않고 바로 받기
@@ -535,6 +574,7 @@ public sealed partial class MainWindow
     {
         FetchUiIdle();
         _autoPending = false;
+        _setupPending = false;
         _lastFetchLog = log;
         ReportError(message, log);
         _statusMsg.Text = T("불러오지 못했어요");
@@ -650,7 +690,49 @@ public sealed partial class MainWindow
         UpdateEstimate();
     }
 
-    private void DownloadReady(ReadyItem item) => _ = DownloadReadyAsync(item);
+    /// <summary>카드의 [다운로드]: '바로 받기'가 꺼져 있으면 설정 창을 거친다.</summary>
+    private void DownloadReady(ReadyItem item)
+    {
+        if (AutoOn) _ = DownloadReadyAsync(item);
+        else _ = OpenSetupAsync(item);
+    }
+
+    /// <summary>받기 전 설정 창. [다운로드]를 누르면 고른 값으로 받기 목록에 넣는다.</summary>
+    private async Task OpenSetupAsync(ReadyItem item)
+    {
+        SelectReady(item);
+        var s = _settings;
+        var subUrl = item.SubscribeUrl();
+        var dlg = new DownloadSetupDialog(item.Info, s, _subLangs, _subAuto, _dubLang, _tagState, _vtagState,
+            subUrl == null ? null : () => Subscribe(subUrl, item.Info.Title));
+        if (!await dlg.ShowFor(this)) return;
+        // 형식·화질·포맷·저장 위치는 다음에도 쓰도록 기억 (위쪽 툴바와 같은 값)
+        s.Mode = dlg.Mode;
+        s.MaxHeight = dlg.VideoHeight;
+        s.Container = dlg.Container;
+        s.AudioFormat = dlg.AudioFormat;
+        s.AudioQuality = dlg.AudioQuality;
+        s.CompatH264 = dlg.CompatH264;
+        s.SubMode = dlg.SubMode;
+        s.DownloadDir = dlg.Dir;
+        s.Save();
+        // 자막·더빙·태그는 이 영상에만
+        _subLangs = dlg.SubLangs;
+        _subAuto = dlg.SubAuto;
+        _dubLang = dlg.Dub;
+        _tagState = dlg.Tags;
+        _vtagState = dlg.VTags;
+        StoreReadyState();
+        _loadingUi = true;
+        _mode.Select(s.Mode);
+        FillFormatCombo();
+        FillQualityCombo();
+        UpdateDestChip();
+        UpdateModeEnabled();
+        _loadingUi = false;
+        if (await DownloadReadyAsync(item))
+            _toasts.Show("ok", T("다운로드 목록에 추가했어요"), item.Info.Title, 3500);
+    }
 
     /// <summary>카드의 영상을 받기 목록에 넣는다. 넣었으면 true.</summary>
     private async Task<bool> DownloadReadyAsync(ReadyItem item)
@@ -686,6 +768,7 @@ public sealed partial class MainWindow
     {
         _urlEdit.Text = item.Url;
         _autoPending = false;
+        _setupPending = !AutoOn;
         Fetch(forcePlaylist: true);
     }
 
@@ -823,6 +906,7 @@ public sealed partial class MainWindow
         if (string.IsNullOrEmpty(url)) return;
         _urlEdit.Text = url;
         _autoPending = false;
+        _setupPending = !AutoOn;
         Fetch();
     }
 }

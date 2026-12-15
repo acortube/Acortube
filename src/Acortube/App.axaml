@@ -221,6 +221,18 @@
     <Style Selector="ListBox"><Setter Property="Background" Value="#15161a"/><Setter Property="CornerRadius" Value="8"/>
       <Setter Property="BorderBrush" Value="#2b2e36"/><Setter Property="BorderThickness" Value="1"/></Style>
     <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,4"/><Setter Property="MinHeight" Value="0"/></Style>
+    <!-- 콤보박스처럼 보이는 버튼 (자막 언어 고르기) -->
+    <Style Selector="Button.picker">
+      <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="12,5,11,6"/><Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <Style Selector="Button.picker:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#4a4f5c"/>
+    </Style>
+    <Style Selector="Button.picker:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1b1d22"/>
+    </Style>
     <!-- 숫자 조절기 [−] 값 [+] -->
     <Style Selector="Border.stepper">
       <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#3b404b"/>
@@ -236,7 +248,7 @@
     <Style Selector="RepeatButton.stepperBtn:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
     <Style Selector="RepeatButton.stepperBtn:disabled"><Setter Property="Opacity" Value="0.3"/></Style>
     <!-- 드롭다운이 열릴 때 위에서 살짝 내려오며 나타나기 (칩 메뉴, 더 보기 메뉴, 콤보박스) -->
-    <Style Selector="MenuFlyoutPresenter">
+    <Style Selector="MenuFlyoutPresenter, FlyoutPresenter">
       <Style.Animations>
         <Animation Duration="0:0:0.18" Easing="CubicEaseOut" FillMode="Forward">
           <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-10"/></KeyFrame>

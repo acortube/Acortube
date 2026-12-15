@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
     private TextBlock _lQuality = null!;
     private ChipButton _destBtn = null!, _bSubs = null!, _bTags = null!;
     private Button _bTools = null!;
+    private Control _fmtGroup = null!;
     private ProgressBar _fetchBar = null!;
     // 정보 패널
     private Border _panel = null!;
@@ -66,7 +67,7 @@ public sealed partial class MainWindow : Window
         _bPaste.Click += (_, _) => Paste();
 
         _autoToggle = new ToggleSwitch { OnContent = null, OffContent = null, VerticalAlignment = VerticalAlignment.Center, MinWidth = 0, Margin = new Thickness(10, 0, 0, 0) };
-        ToolTip.SetTip(_autoToggle, T("바로 받기\n켜면 링크를 붙여넣자마자 지금 고른 설정으로 바로 다운로드해요.\n(재생목록은 고르는 창이 떠요)"));
+        ToolTip.SetTip(_autoToggle, T("바로 받기\n켜면 링크를 붙여넣자마자 위에서 고른 설정으로 바로 받아요.\n끄면 받기 전에 설정 창이 떠서 자세히 고를 수 있어요."));
         _autoToggle.IsCheckedChanged += (_, _) => OnAutoToggled();
         var lAuto = Kit.Text(T("바로 받기"), "muted");
 
@@ -88,14 +89,16 @@ public sealed partial class MainWindow : Window
         ToolTip.SetTip(_bTags, T("음원 파일의 제목·아티스트·앨범·커버 태그를 넣을지, 어떤 값으로 넣을지 골라요"));
         _bTags.Click += (_, _) => ChooseTags();
 
-        var chips = Kit.Row(2,
-            _bPaste, _autoToggle, lAuto, Spacer(12),
+        // '바로 받기'를 켜면 바로 받을 때 쓸 형식·화질·포맷·저장 위치가 보이고,
+        // 끄면 숨는다 (링크를 넣을 때마다 설정 창이 뜨니까). 자막·태그는 설정 창이나 기본값으로.
+        var fmtGroup = Kit.Row(2,
             Kit.Text(T("다운로드"), "muted"), _mode, Spacer(6),
             _lQuality, _quality, Spacer(6),
             Kit.Text(T("포맷"), "muted"), _fmt, Spacer(6),
-            Kit.Text(T("저장 위치"), "muted"), _destBtn, Spacer(6),
-            Kit.Text(T("자막/더빙"), "muted"), _bSubs, Spacer(6),
-            Kit.Text(T("태그"), "muted"), _bTags);
+            Kit.Text(T("저장 위치"), "muted"), _destBtn);
+        fmtGroup.VerticalAlignment = VerticalAlignment.Center;
+        _fmtGroup = fmtGroup;
+        var chips = Kit.Row(2, _bPaste, _autoToggle, lAuto, Spacer(12), _fmtGroup);
         chips.VerticalAlignment = VerticalAlignment.Center;
         var bSettings = Kit.IconBtn("gear", T("설정"), OpenSettings, size: 22, box: 36);
         _bTools = Kit.IconBtn("info", T("도구 상태"), () => OpenDepsDialog(), size: 22, box: 36);
@@ -201,7 +204,6 @@ public sealed partial class MainWindow : Window
         _historyView.RedownloadRequested += Redownload;
         _subsView = new SubscriptionsView(_subs, _subChecker, EnsureDir) { IsVisible = false };
         _subsView.AddRequested += url => Subscribe(url);
-        _subsView.ResetOptionsRequested += ResetSubOptions;
         var stack = new Panel { Children = { _qScroll, _historyView, _subsView } };
         body.Children.Add(stack);
 

@@ -102,14 +102,15 @@ public sealed partial class MainWindow
         }
         var opts = await SubscriptionOptions();
         if (opts == null) return;
-        var dlg = new SubscribeDialog(norm, kind, title, opts.Summary(), EnsureDir());
+        var dlg = new SubscribeDialog(norm, kind, title, opts, EnsureDir());
         if (!await dlg.ShowFor(this)) return;
+        opts = dlg.Options.Result();
         var sub = new Subscription
         {
             Url = norm,
             Kind = kind,
             Title = title,
-            Folder = (dlg.Folder.Text ?? "").Trim(),
+            Folder = dlg.Folder.Value,
             Options = opts.ToJson(),
             Initial = dlg.Initial(),
             SkipShorts = dlg.SkipShorts.IsOn(),
@@ -123,17 +124,6 @@ public sealed partial class MainWindow
         if (_depsReady) _subChecker.Check(new[] { sub });   // 바로 한 번 확인 (처음 설정에 따라 받거나 기록만)
     }
 
-    private async void ResetSubOptions(string id)
-    {
-        var sub = _subs.Get(id);
-        var opts = await SubscriptionOptions();
-        if (sub == null || opts == null) return;
-        sub.Options = opts.ToJson();
-        _subs.Save();
-        _subsView.Reload();
-        _toasts.Show("ok", T("받을 설정을 바꿨어요"), opts.Summary());
-    }
-
     /// <summary>구독에서 새 영상을 찾으면 다운로드 목록에 넣는다.</summary>
     private void OnSubFound(Subscription sub, List<FoundEntry> entries)
     {
@@ -143,8 +133,17 @@ public sealed partial class MainWindow
         var s = _settings;
         var opts = baseOpts.With(o =>
         {
-            o.OutputDir = EnsureDir();
-            o.Subfolder = sub.Folder.Length > 0 ? sub.Folder : sub.Title;
+            var folder = sub.Folder.Length > 0 ? sub.Folder : sub.Title;
+            if (Path.IsPathRooted(folder))
+            {
+                o.OutputDir = folder;   // [찾아보기]로 고른 폴더에 바로
+                o.Subfolder = "";
+            }
+            else
+            {
+                o.OutputDir = EnsureDir();
+                o.Subfolder = folder;
+            }
             o.Index = null;
             o.CookiesBrowser = s.CookiesBrowser;
             o.RateLimit = s.RateLimit;
@@ -371,6 +370,8 @@ public sealed partial class MainWindow
         {
             _lastClip = text;
             _urlEdit.Text = text;
+            _autoPending = false;
+            _setupPending = !AutoOn;   // 끈 상태면 카드 대신 설정 창
             Fetch();
         }
     }
@@ -403,7 +404,7 @@ public sealed partial class MainWindow
         var url = DroppedUrl(e);
         if (!Utils.IsUrl(url)) return;
         _urlEdit.Text = url;
-        _autoPending = _autoToggle.IsChecked == true;
+        SetPending();
         Fetch();
         e.DragEffects = DragDropEffects.Copy;
     }
