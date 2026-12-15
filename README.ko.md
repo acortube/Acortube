@@ -37,7 +37,7 @@
 
 ## 설치하기
 
-**[Releases](https://github.com/acortube/Acortube/releases/latest)에서 최신 버전을 받으세요.** 파이썬 같은 다른 프로그램은 필요 없어요.
+**[Releases](https://github.com/acortube/Acortube/releases/latest)에서 최신 버전을 받으세요.** .NET이나 파이썬 같은 다른 프로그램은 필요 없어요.
 
 | 파일 | 어디에 | 설명 |
 |---|---|---|
@@ -105,51 +105,57 @@
 
 | 무엇 | Windows | macOS | Linux |
 |---|---|---|---|
-| 설정, 기록, 설치된 도구(`bin`) | `%APPDATA%\Acortube` | `~/Library/Application Support/Acortube` | `~/.config/tubeget` |
+| 설정, 기록, 설치된 도구(`bin`) | `%APPDATA%\Acortube` | `~/Library/Application Support/Acortube` | `~/.config/acortube` |
 | 기본 저장 위치 | `다운로드\Acortube` | 같음 | 같음 |
 
 ## 구조
 
+Acortube는 C#(.NET 10)과 [Avalonia](https://avaloniaui.net/)로 만들어서, 같은 코드가 Windows와 macOS에서 돌아가요.
+0.3.0까지는 Python/PySide6 앱이었고, 그 코드는 `v0.3.0` 태그에 남아 있어요.
+
 ```
-main.py                    진입점
-installer/Acortube.iss      설치 마법사 스크립트 (Inno Setup)
-build_installer.bat        exe 빌드부터 설치 파일 생성까지 한 번에
-tubegetapp/
-  config.py                설정 (JSON)
-  i18n.py                  다국어: tr("한국어 원문") → 현재 언어
-  locales/en.py            영어 번역
-  paths.py / utils.py      경로, 포맷팅, 파일명 정리
-  core/
-    deps.py                yt-dlp/ffmpeg/JS 런타임 찾기, 버전 확인
-    installer.py           도구 자동 설치, yt-dlp -U 업데이트 (백그라운드)
-    options.py             다운로드 옵션 → yt-dlp 명령줄 인자
-    progress.py            yt-dlp 출력 파싱
-    runner.py              다운로드 1개 = yt-dlp 프로세스 1개 (QProcess)
-    fetcher.py             영상·재생목록 정보 조회 (yt-dlp -J --flat-playlist)
-    metadata.py            JSON 해석 (화질 목록, 예상 크기, 재생목록 항목)
-    queue.py               동시 실행 제한 큐
-    errors.py              yt-dlp 오류 → 알기 쉬운 안내
-    tags.py                태그 추측(아티스트 - 곡명 나누기, 꼬리표 지우기)
-    history.py             기록 저장
-    subscriptions.py       채널·재생목록 구독 (자동 백업)
-  ui/                      PySide6 화면
-tests/
-  test_core.py             단위 테스트 (pytest)
-  test_i18n.py             번역 누락·자리표시자 검사
-  integration_local.py     로컬 서버로 실제 yt-dlp 다운로드 흐름 테스트
-  fake_youtube.py          유튜브 응답을 흉내 내는 yt-dlp 대역
-  gui_smoke.py, gui_scenario.py, tag_scenario.py, ui_scenario.py   화면 흐름 테스트
+Acortube.sln
+src/
+  Acortube.Core/             화면 없는 로직 (클래스 라이브러리)
+    Settings.cs              설정 (settings.json, 파이썬 판과 같은 형식)
+    I18n.cs, Locales/*.json  다국어: T("한국어 원문") → 현재 언어
+    Paths.cs, Utils.cs       경로, 포맷팅, 파일명 정리
+    Deps.cs                  yt-dlp/ffmpeg/JS 런타임 찾기, 버전 확인
+    Installer.cs             도구 자동 설치, yt-dlp -U 업데이트
+    Options.cs               다운로드 옵션 → yt-dlp 명령줄 인자
+    Progress.cs              yt-dlp 출력 파싱
+    DownloadJob.cs           다운로드 1개 = yt-dlp 프로세스 1개
+    Fetcher.cs, Metadata.cs  영상·재생목록 정보 조회 (yt-dlp -J) 와 해석
+    QueueManager.cs          동시 실행 제한 큐
+    Errors.cs, Tags.cs       알기 쉬운 오류 안내, 태그 추측
+    Stores.cs                기록, 저장된 대기열
+    Subscriptions.cs         채널·재생목록 구독 (자동 백업)
+  Acortube/                  Avalonia 앱 (창, 대화상자, 트레이)
+tests/Acortube.Tests/        단위 테스트 (xUnit)
+installer/Acortube.iss       Windows 설치 마법사 스크립트 (Inno Setup)
+build_installer.bat          테스트, 빌드, 설치 파일·포터블 zip 만들기를 한 번에
+.github/workflows/macos.yml  macOS DMG 빌드 (Apple Silicon / Intel)
 ```
 
 yt-dlp를 라이브러리로 넣지 않고 **별도 실행 파일로 호출**해요. 유튜브가 자주 바뀌어도 프로그램을 다시 빌드하지 않고 `yt-dlp -U`만으로 바로 대응할 수 있어요.
 
+### 직접 빌드하기
+
+[.NET 10 SDK](https://dotnet.microsoft.com/download)가 필요해요.
+
+```
+dotnet run --project src/Acortube       # 실행
+dotnet test                              # 테스트
+build_installer.bat                      # Windows: dist 에 설치 파일과 포터블 zip
+```
+
 ## 번역 추가하기
 
-화면 글은 한국어 원문을 키로 쓰는 `tr("한국어 문장")`으로 감싸져 있어요 (`tubegetapp/i18n.py`).
+화면 글은 한국어 원문을 키로 쓰는 `T("한국어 문장")`으로 감싸져 있어요 (`src/Acortube.Core/I18n.cs`).
 
-1. `tubegetapp/locales/en.py`를 복사해 `ja.py` 같은 파일을 만들고, `STRINGS`의 값(오른쪽)을 번역해요. `{name}` 같은 자리표시자는 그대로 두세요.
-2. `tubegetapp/i18n.py`의 `LANGUAGES`에 `"ja": "日本語"`를 넣고, `_load()`에서 새 파일을 불러오게 해요.
-3. `python -m pytest tests/test_i18n.py`로 빠진 번역과 자리표시자 오류를 확인해요.
+1. `src/Acortube.Core/Locales/en.json`을 복사해 `ja.json` 같은 파일을 만들고, 값(오른쪽)을 번역해요. `{name}` 같은 자리표시자는 그대로 두세요.
+2. `I18n.cs`의 `Languages`에 `("ja", "日本語")`를 넣어요.
+3. `dotnet test`로 빠진 번역과 자리표시자 오류를 확인해요.
 
 번역이 없는 문장은 한국어 원문이 그대로 나와요. 개발할 때는 환경 변수 `TUBEGET_LANG=en`으로 언어를 정할 수 있어요.
 
@@ -157,5 +163,5 @@ yt-dlp를 라이브러리로 넣지 않고 **별도 실행 파일로 호출**해
 
 Acortube 코드는 [MIT 라이선스](LICENSE)예요. 자유롭게 쓰고 고치고 나눌 수 있어요.
 
-- 함께 쓰는 도구(yt-dlp, FFmpeg, PySide6 등)는 각자의 라이선스를 따라요. 자세한 내용은 [NOTICE.md](NOTICE.md)에 있어요.
+- 함께 쓰는 도구(yt-dlp, FFmpeg, .NET, Avalonia 등)는 각자의 라이선스를 따라요. 자세한 내용은 [NOTICE.md](NOTICE.md)에 있어요.
 - 저작권이 있는 콘텐츠는 저장할 권리가 있을 때만 받아 주세요. 사용에 대한 책임은 사용자에게 있어요.

@@ -17,8 +17,9 @@ It does not cover the third-party software listed below, which keeps its own lic
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | The Unlicense | Downloaded at runtime |
 | [FFmpeg](https://ffmpeg.org/legal.html) | LGPL-2.1+ / GPL-2.0+ (depending on the build) | Downloaded at runtime |
 | [Deno](https://github.com/denoland/deno) | MIT | Downloaded at runtime |
-| [Qt for Python (PySide6)](https://www.qt.io/qt-for-python) | LGPL-3.0 | Bundled |
-| [Python](https://docs.python.org/3/license.html) | PSF License | Bundled (Windows build) |
+| [.NET](https://github.com/dotnet/runtime) | MIT | Bundled |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | MIT | Bundled |
+| [SkiaSharp / HarfBuzzSharp](https://github.com/mono/SkiaSharp) | MIT | Bundled (used by Avalonia) |
 
 yt-dlp, FFmpeg and Deno are downloaded at runtime; they are not part of this repository.
 The Android version lives in [Acortube Mobile](https://github.com/acortube/Acortube-Mobile) and has its own notice.
@@ -40,6 +41,6 @@ and is not affiliated with, endorsed by or sponsored by Google or YouTube.
 
 - Acortube 코드는 MIT 라이선스예요. 누구나 무료로 쓰고, 고치고, 나누고, 팔 수도 있어요. 단, 저작권 표시와 라이선스 글을 함께 넣어 주세요.
 - 아무 보증 없이 "있는 그대로" 제공돼요. 쓰다가 생긴 문제에 대해 만든 사람은 책임지지 않아요.
-- yt-dlp, FFmpeg, PySide6 같은 외부 도구는 각자의 라이선스를 따라요 (위 표 참고).
+- yt-dlp, FFmpeg, .NET, Avalonia 같은 외부 도구는 각자의 라이선스를 따라요 (위 표 참고).
 - 저장할 권리가 있는 콘텐츠만 받아 주세요. 사용에 대한 책임은 사용자에게 있어요.
 - Acortube는 Google·YouTube와 관계없는 개인 프로젝트예요.

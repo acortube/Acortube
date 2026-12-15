@@ -1,9 +1,9 @@
 ﻿; Acortube 설치 마법사 (Inno Setup 6)
-; build_installer.bat 이 PyInstaller 빌드 후 자동으로 컴파일합니다.
-; 직접 컴파일: ISCC.exe /DMyAppVersion=0.3.0 installer\Acortube.iss
+; build_installer.bat 이 dotnet publish 후 자동으로 컴파일합니다.
+; 직접 컴파일: ISCC.exe /DMyAppVersion=0.3.1 installer\Acortube.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.3.0"
+  #define MyAppVersion "0.3.1"
 #endif
 #define MyAppName "Acortube"
 #define MyAppExe "Acortube.exe"
@@ -61,6 +61,8 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; WorkingDir: "
 Name: "{userstartup}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; WorkingDir: "{app}"; Tasks: startup
 
 [InstallDelete]
+; 0.3.0 까지의 파이썬(PyInstaller) 판 파일 정리. 0.3.1 부터는 실행 파일 하나 + 라이브러리 3개
+Type: filesandordirs; Name: "{app}\_internal"
 ; 예전 이름(TubeGet)으로 설치된 실행 파일·바로가기 정리 (같은 AppId 라 업데이트로 설치됨)
 Type: files; Name: "{app}\TubeGet.exe"
 Type: files; Name: "{autoprograms}\TubeGet.lnk"
@@ -72,7 +74,7 @@ Filename: "{app}\{#MyAppExe}"; Description: "Acortube 바로 실행하기"; Flag
 
 [UninstallDelete]
 ; 폴더를 통째로 지우지 않는다 (같은 폴더에 다른 프로그램 파일이 있을 수 있음).
-; 우리 앱의 _internal 에 남은 찌꺼기만 지우고, 폴더는 비었을 때만 지운다.
+; 예전 판의 _internal 찌꺼기만 지우고, 폴더는 비었을 때만 지운다.
 Type: filesandordirs; Name: "{app}\_internal"
 Type: dirifempty; Name: "{app}"
 

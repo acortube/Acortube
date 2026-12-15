@@ -37,7 +37,7 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
 
 ## Installing
 
-**Download the latest version from [Releases](https://github.com/acortube/Acortube/releases/latest).** Nothing else (such as Python) is needed.
+**Download the latest version from [Releases](https://github.com/acortube/Acortube/releases/latest).** Nothing else (such as .NET or Python) is needed.
 
 | File | For | Description |
 |---|---|---|
@@ -105,51 +105,57 @@ Check interval and **Keep running in the tray when the window is closed** are un
 
 | What | Windows | macOS | Linux |
 |---|---|---|---|
-| Settings, history, installed tools (`bin`) | `%APPDATA%\Acortube` | `~/Library/Application Support/Acortube` | `~/.config/tubeget` |
+| Settings, history, installed tools (`bin`) | `%APPDATA%\Acortube` | `~/Library/Application Support/Acortube` | `~/.config/acortube` |
 | Default save location | `Downloads\Acortube` | same | same |
 
 ## Project structure
 
+Acortube is written in C# (.NET 10) with [Avalonia](https://avaloniaui.net/), so the same code runs on Windows and macOS.
+Up to 0.3.0 it was a Python/PySide6 app; that code is kept in the `v0.3.0` tag.
+
 ```
-main.py                    Entry point
-installer/Acortube.iss      Installer script (Inno Setup)
-build_installer.bat        Builds the exe and the installer in one go
-tubegetapp/
-  config.py                Settings (JSON)
-  i18n.py                  Translation: tr("Korean source") → current language
-  locales/en.py            English translations
-  paths.py / utils.py      Paths, formatting, file name cleanup
-  core/
-    deps.py                Finds yt-dlp / ffmpeg / JS runtime, checks versions
-    installer.py           Automatic tool install, yt-dlp -U updates (background)
-    options.py             Download options → yt-dlp command-line arguments
-    progress.py            Parses yt-dlp output
-    runner.py              One download = one yt-dlp process (QProcess)
-    fetcher.py             Video / playlist info (yt-dlp -J --flat-playlist)
-    metadata.py            Parses the JSON (qualities, estimated sizes, playlist items)
-    queue.py               Queue with a concurrency limit
-    errors.py              yt-dlp errors → readable messages
-    tags.py                Tag guessing (splitting "Artist - Song", removing labels)
-    history.py             Download history
-    subscriptions.py       Channel / playlist subscriptions (auto backup)
-  ui/                      PySide6 user interface
-tests/
-  test_core.py             Unit tests (pytest)
-  test_i18n.py             Checks for missing translations and placeholder mismatches
-  integration_local.py     Real yt-dlp download flow against a local server
-  fake_youtube.py          A yt-dlp stand-in that mimics YouTube responses
-  gui_smoke.py, gui_scenario.py, tag_scenario.py, ui_scenario.py   UI flow tests
+Acortube.sln
+src/
+  Acortube.Core/             Logic with no UI (class library)
+    Settings.cs              Settings (settings.json, same format as the Python version)
+    I18n.cs, Locales/*.json  Translation: T("Korean source") → current language
+    Paths.cs, Utils.cs       Paths, formatting, file name cleanup
+    Deps.cs                  Finds yt-dlp / ffmpeg / JS runtime, checks versions
+    Installer.cs             Automatic tool install, yt-dlp -U updates
+    Options.cs               Download options → yt-dlp command-line arguments
+    Progress.cs              Parses yt-dlp output
+    DownloadJob.cs           One download = one yt-dlp process
+    Fetcher.cs, Metadata.cs  Video / playlist info (yt-dlp -J) and parsing it
+    QueueManager.cs          Queue with a concurrency limit
+    Errors.cs, Tags.cs       Readable error messages, tag guessing
+    Stores.cs                Download history, saved queue
+    Subscriptions.cs         Channel / playlist subscriptions (auto backup)
+  Acortube/                  Avalonia app (windows, dialogs, tray)
+tests/Acortube.Tests/        Unit tests (xUnit)
+installer/Acortube.iss       Windows installer script (Inno Setup)
+build_installer.bat          Tests, builds, and makes the installer and portable zip in one go
+.github/workflows/macos.yml  Builds the macOS DMGs (Apple Silicon / Intel)
 ```
 
 yt-dlp is **called as a separate executable** rather than bundled as a library. YouTube changes often, and this way `yt-dlp -U` is enough to keep up without rebuilding the app.
 
+### Building
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```
+dotnet run --project src/Acortube       # run
+dotnet test                              # tests
+build_installer.bat                      # Windows: installer and portable zip in dist
+```
+
 ## Adding a translation
 
-UI text is wrapped in `tr("Korean text")`, using the Korean source as the key (`tubegetapp/i18n.py`).
+UI text is wrapped in `T("Korean text")`, using the Korean source as the key (`src/Acortube.Core/I18n.cs`).
 
-1. Copy `tubegetapp/locales/en.py` to a new file such as `ja.py` and translate the values (right-hand side) of `STRINGS`. Keep placeholders like `{name}` as they are.
-2. Add `"ja": "日本語"` to `LANGUAGES` in `tubegetapp/i18n.py`, and load the new file in `_load()`.
-3. Run `python -m pytest tests/test_i18n.py` to check for missing translations and placeholder errors.
+1. Copy `src/Acortube.Core/Locales/en.json` to a new file such as `ja.json` and translate the values (right-hand side). Keep placeholders like `{name}` as they are.
+2. Add `("ja", "日本語")` to `Languages` in `I18n.cs`.
+3. Run `dotnet test` to check for missing translations and placeholder errors.
 
 Text without a translation falls back to the Korean source. During development you can force a language with the environment variable `TUBEGET_LANG=en`.
 
@@ -157,5 +163,5 @@ Text without a translation falls back to the Korean source. During development y
 
 Acortube's code is released under the [MIT License](LICENSE). You are free to use, modify and share it.
 
-- Tools Acortube uses (yt-dlp, FFmpeg, PySide6, etc.) keep their own licenses; see [NOTICE.md](NOTICE.md).
+- Tools Acortube uses (yt-dlp, FFmpeg, .NET, Avalonia, etc.) keep their own licenses; see [NOTICE.md](NOTICE.md).
 - Only download content you have the right to save. You are responsible for how you use Acortube.

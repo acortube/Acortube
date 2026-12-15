@@ -1,0 +1,288 @@
+using Acortube.Core;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using static Acortube.Core.I18n;
+
+namespace Acortube.UI;
+
+/// <summary>화면 조각을 만드는 작은 도우미들.</summary>
+public static class Kit
+{
+    public static TextBlock Text(string text, string? cls = null, bool wrap = false)
+    {
+        var t = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        if (cls != null) foreach (var c in cls.Split(' ')) t.Classes.Add(c);
+        if (wrap) t.TextWrapping = TextWrapping.Wrap;
+        return t;
+    }
+
+    public static Button Btn(string text, string? cls = null, string? tooltip = null, Action? click = null)
+    {
+        var b = new Button { Content = text, VerticalAlignment = VerticalAlignment.Center };
+        if (cls != null) foreach (var c in cls.Split(' ')) b.Classes.Add(c);
+        if (tooltip != null) ToolTip.SetTip(b, tooltip);
+        if (click != null) b.Click += (_, _) => click();
+        return b;
+    }
+
+    public static Button IconBtn(string icon, string tooltip, Action? click = null, string color = Look.Icon,
+        double size = 20, double box = 34)
+    {
+        var b = new Button
+        {
+            Content = Icons.Make(icon, color, size), Width = box, Height = box, Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        b.Classes.Add("icon");
+        ToolTip.SetTip(b, tooltip);
+        AutomationProperties.SetName(b, tooltip);
+        if (click != null) b.Click += (_, _) => click();
+        return b;
+    }
+
+    /// <summary>아이콘 + 글자 버튼</summary>
+    public static Button IconTextBtn(string icon, string text, string cls, string iconColor = "#ffffff", double size = 20)
+    {
+        var b = new Button
+        {
+            Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8,
+                Children = { Icons.Make(icon, iconColor, size), new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center } },
+            },
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+        };
+        foreach (var c in cls.Split(' ')) b.Classes.Add(c);
+        AutomationProperties.SetName(b, text);
+        return b;
+    }
+
+    public static StackPanel Row(double spacing = 8, params Control[] children)
+    {
+        var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = spacing };
+        foreach (var c in children) p.Children.Add(c);
+        return p;
+    }
+
+    public static StackPanel Col(double spacing = 8, params Control[] children)
+    {
+        var p = new StackPanel { Orientation = Orientation.Vertical, Spacing = spacing };
+        foreach (var c in children) p.Children.Add(c);
+        return p;
+    }
+
+    /// <summary>체크박스 아래에 들여써서 붙이는 작은 설명.</summary>
+    public static TextBlock Hint(string text, double indent = 28)
+    {
+        var t = Text(text, "small", wrap: true);
+        t.Margin = new Thickness(indent, 0, 0, 6);
+        return t;
+    }
+
+    public static CheckBox Check(string text, bool on)
+    {
+        return new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on };
+    }
+
+    public static bool IsOn(this CheckBox cb) => cb.IsChecked == true;
+
+    /// <summary>제목 있는 묶음 상자.</summary>
+    public static Border Group(string title, params Control[] children)
+    {
+        var col = Col(6);
+        col.Children.Add(Text(title, "groupTitle"));
+        foreach (var c in children) col.Children.Add(c);
+        var b = new Border { Child = col };
+        b.Classes.Add("group");
+        return b;
+    }
+
+    /// <summary>왼쪽 이름 + 오른쪽 입력칸 한 줄.</summary>
+    public static Grid FormRow(string label, Control field, double labelWidth = 150)
+    {
+        var g = new Grid { ColumnDefinitions = new ColumnDefinitions($"{labelWidth},*") };
+        var l = Text(label, "muted");
+        g.Children.Add(l);
+        Grid.SetColumn(field, 1);
+        g.Children.Add(field);
+        return g;
+    }
+
+    public static Bitmap AppIconBitmap() =>
+        new(AssetLoader.Open(new Uri("avares://Acortube/Assets/icon.png")));
+
+    public static WindowIcon AppIcon() =>
+        new(AssetLoader.Open(new Uri("avares://Acortube/Assets/icon.png")));
+
+    public static IClipboard? Clipboard(Visual v) => TopLevel.GetTopLevel(v)?.Clipboard;
+
+    public static async Task CopyText(Visual v, string text)
+    {
+        var cb = Clipboard(v);
+        if (cb != null) await cb.SetTextAsync(text);
+    }
+
+    /// <summary>메뉴를 버튼 아래에 띄운다.</summary>
+    public static void ShowMenu(Control anchor, IEnumerable<(string? Text, Action? Act, bool Enabled)> items,
+        PlacementMode placement = PlacementMode.BottomEdgeAlignedLeft)
+    {
+        var flyout = new MenuFlyout { Placement = placement };
+        foreach (var (text, act, enabled) in items)
+        {
+            if (text == null)
+            {
+                flyout.Items.Add(new Separator());
+                continue;
+            }
+            var mi = new MenuItem { Header = text, IsEnabled = enabled };
+            if (act != null) mi.Click += (_, _) => act();
+            flyout.Items.Add(mi);
+        }
+        flyout.ShowAt(anchor);
+    }
+}
+
+/// <summary>확인/취소 버튼이 있는 작은 창의 바탕.</summary>
+public class DialogWindow : Window
+{
+    protected readonly DockPanel Root = new() { Margin = new Thickness(20, 18, 20, 16) };
+    protected readonly StackPanel Buttons = new()
+    {
+        Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right,
+        Margin = new Thickness(0, 14, 0, 0),
+    };
+    protected readonly StackPanel LeftButtons = new()
+    {
+        Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Left,
+        Margin = new Thickness(0, 14, 0, 0),
+    };
+
+    public DialogWindow(string title, double width, double? height = null)
+    {
+        Title = title;
+        Width = width;
+        if (height != null) Height = height.Value;
+        else SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ShowInTaskbar = false;
+        CanResize = height != null;
+        Icon = Kit.AppIcon();
+        FontFamily = Look.Font();
+        var bottom = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        bottom.Children.Add(LeftButtons);
+        Grid.SetColumn(Buttons, 1);
+        bottom.Children.Add(Buttons);
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        Root.Children.Add(bottom);
+        Content = Root;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) { Close(false); e.Handled = true; }
+        };
+    }
+
+    /// <summary>가운데 내용 (마지막에 넣은 것이 남은 공간을 채움).</summary>
+    protected void SetBody(Control body) => Root.Children.Add(body);
+
+    protected Button AddOk(string text, Func<bool>? onOk = null)
+    {
+        var b = Kit.Btn(text, "primary");
+        b.IsDefault = true;
+        b.Click += (_, _) =>
+        {
+            if (onOk == null || onOk()) Close(true);
+        };
+        Buttons.Children.Add(b);
+        return b;
+    }
+
+    protected Button AddCancel(string? text = null)
+    {
+        var b = Kit.Btn(text ?? T("취소"));
+        b.IsCancel = true;
+        b.Click += (_, _) => Close(false);
+        Buttons.Children.Add(b);
+        return b;
+    }
+
+    public Task<bool> ShowFor(Window owner) => ShowDialog<bool>(owner);
+}
+
+/// <summary>간단한 알림/질문 창.</summary>
+public sealed class MessageBox : DialogWindow
+{
+    private MessageBox(string title, string text, string? icon) : base(title, 460)
+    {
+        var row = new DockPanel();
+        if (icon != null)
+        {
+            var ic = Icons.Make(icon, icon == "error_circle" ? Look.Warning : Look.Muted, 28);
+            ic.Margin = new Thickness(0, 0, 14, 0);
+            ic.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(ic, Dock.Left);
+            row.Children.Add(ic);
+        }
+        row.Children.Add(Kit.Text(text, wrap: true));
+        SetBody(row);
+    }
+
+    public static async Task Info(Window owner, string title, string text)
+    {
+        var m = new MessageBox(title, text, "info");
+        m.AddOk(T("확인"));
+        await m.ShowFor(owner);
+    }
+
+    public static async Task<bool> Ask(Window owner, string title, string text, string? yes = null, string? no = null)
+    {
+        var m = new MessageBox(title, text, "info");
+        m.AddOk(yes ?? T("예"));
+        m.AddCancel(no ?? T("아니요"));
+        return await m.ShowFor(owner);
+    }
+
+    public static async Task Warn(Window owner, string title, string text)
+    {
+        var m = new MessageBox(title, text, "error_circle");
+        m.AddOk(T("확인"));
+        await m.ShowFor(owner);
+    }
+}
+
+/// <summary>로그를 보여주는 창 (복사 가능).</summary>
+public sealed class LogDialog : DialogWindow
+{
+    public LogDialog(string title, IEnumerable<string> lines) : base(title, 760, 480)
+    {
+        var text = string.Join("\n", lines);
+        var box = new TextBox
+        {
+            Text = text, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap,
+            FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, monospace"), FontSize = 12,
+        };
+        ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Auto);
+        SetBody(box);
+        var copy = Kit.Btn(T("복사"), "ghost");
+        copy.Click += async (_, _) =>
+        {
+            await Kit.CopyText(this, text);
+            copy.Content = T("복사했어요 ✓");
+        };
+        LeftButtons.Children.Add(copy);
+        AddOk(T("닫기"));
+    }
+
+    public static Task Show(Window owner, string title, IEnumerable<string> lines) =>
+        new LogDialog(title, lines).ShowFor(owner);
+}
