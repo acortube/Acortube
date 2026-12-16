@@ -64,6 +64,40 @@ public sealed class CheckItem : INotifyPropertyChanged
     }
 }
 
+/// <summary>하나만 고르는 목록 (자막 목록과 같은 모양, 라디오 버튼).</summary>
+public sealed class ChoiceList : Border
+{
+    private readonly List<RadioButton> _buttons = new();
+
+    public event Action? Changed;
+
+    protected override Type StyleKeyOverride => typeof(Border);
+
+    public ChoiceList(IReadOnlyList<string> labels, int selected, double maxHeight = 150)
+    {
+        Classes.Add("choiceList");
+        var group = "choice" + Guid.NewGuid().ToString("N");
+        var col = new StackPanel { Spacing = 0 };
+        for (int i = 0; i < labels.Count; i++)
+        {
+            var rb = new RadioButton { Content = labels[i], GroupName = group, IsChecked = i == selected, Margin = new Thickness(8, 0) };
+            rb.IsCheckedChanged += (_, _) => { if (rb.IsChecked == true) Changed?.Invoke(); };
+            _buttons.Add(rb);
+            col.Children.Add(rb);
+        }
+        if (selected < 0 && _buttons.Count > 0) _buttons[0].IsChecked = true;
+        Child = new ScrollViewer { Content = col, MaxHeight = maxHeight };
+    }
+
+    public int SelectedIndex => _buttons.FindIndex(b => b.IsChecked == true);
+
+    public new bool IsEnabled
+    {
+        get => base.IsEnabled;
+        set { base.IsEnabled = value; Opacity = value ? 1 : 0.55; }
+    }
+}
+
 /// <summary>
 /// 영상별 자막 / 더빙(음성 언어) 선택 창.
 /// 영상: 그 영상에 실제로 있는 자막 중에서 고른다. 재생목록: 영상마다 달라서 언어 코드로 고른다.
@@ -74,12 +108,12 @@ public sealed class SubtitleDialog : DialogWindow
     private readonly List<CheckItem>? _manual, _auto, _genericItems;
     private readonly TextBox? _extra;
     private readonly CheckBox? _cbAuto;
-    private readonly ComboBox _dub;
+    private ChoiceList _dub = null!;
     private readonly List<string> _dubCodes = new();
     private readonly Dictionary<string, RadioButton> _modes = new();
 
     public SubtitleDialog(MediaInfo? info, IReadOnlyList<string> selected, bool auto, string mode, bool audioMode, string dub = "")
-        : base(T("자막 / 더빙 선택"), 540, 700)
+        : base(T("자막 / 더빙 선택"), 540, 860)
     {
         CanResize = true;
         _generic = info is not { Kind: "video" };
@@ -141,7 +175,6 @@ public sealed class SubtitleDialog : DialogWindow
 
         // 더빙 (음성 언어)
         foot.Children.Add(Kit.Text(T("더빙 (음성 언어)"), "section"));
-        _dub = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         var dubItems = new List<string> { T("원본 음성 (기본)") };
         _dubCodes.Add("");
         string dubNote;
@@ -164,9 +197,7 @@ public sealed class SubtitleDialog : DialogWindow
             dubNote = dubs.Count > 1 ? T("유튜브의 자동 더빙 등 다른 언어 음성으로 받아요.")
                 : T("이 영상에는 다른 언어 음성이 없어요. (원본 음성으로 받아요)");
         }
-        _dub.ItemsSource = dubItems;
-        _dub.SelectedIndex = Math.Max(0, _dubCodes.IndexOf(dub));
-        _dub.IsEnabled = dubItems.Count > 1;
+        _dub = new ChoiceList(dubItems, Math.Max(0, _dubCodes.IndexOf(dub)), 112) { IsEnabled = dubItems.Count > 1 };
         foot.Children.Add(_dub);
         foot.Children.Add(Kit.Text(dubNote, "small", wrap: true));
 

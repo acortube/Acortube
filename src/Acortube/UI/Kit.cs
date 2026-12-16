@@ -100,7 +100,7 @@ public static class Kit
     /// <summary>제목 있는 묶음 상자.</summary>
     public static Border Group(string title, params Control[] children)
     {
-        var col = Col(6);
+        var col = Col(4);
         col.Children.Add(Text(title, "groupTitle"));
         foreach (var c in children) col.Children.Add(c);
         var b = new Border { Child = col };
@@ -108,11 +108,34 @@ public static class Kit
         return b;
     }
 
-    /// <summary>왼쪽 이름 + 오른쪽 입력칸 한 줄.</summary>
+    /// <summary>
+    /// 이름 칸 폭을 같은 범위(IsSharedSizeScope) 안의 가장 긴 이름에 맞추는 줄.
+    /// 고정 폭(100 등)을 쓰면 "종류"처럼 짧은 이름 뒤에 빈 칸이 크게 남는다.
+    /// </summary>
+    public static Grid LabelGrid()
+    {
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = "formLabel" });
+        g.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
+        return g;
+    }
+
+    /// <summary>이름 없이 입력칸 자리에 맞춰 들여 쓴 줄 (체크박스·설명 등).</summary>
+    public static Grid Indented(Control c)
+    {
+        var g = LabelGrid();
+        Grid.SetColumn(c, 1);
+        g.Children.Add(c);
+        return g;
+    }
+
+    /// <summary>왼쪽 이름 + 오른쪽 입력칸 한 줄. labelWidth 0이면 이름 길이에 맞춘다(LabelGrid).</summary>
     public static Grid FormRow(string label, Control field, double labelWidth = 150)
     {
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions($"{labelWidth},*") };
+        var g = labelWidth > 0 ? new Grid { ColumnDefinitions = new ColumnDefinitions($"{labelWidth},*") } : LabelGrid();
         var l = Text(label, "muted");
+        l.VerticalAlignment = VerticalAlignment.Center;
+        if (labelWidth <= 0) l.Margin = new Thickness(0, 0, 12, 0);
         g.Children.Add(l);
         Grid.SetColumn(field, 1);
         g.Children.Add(field);

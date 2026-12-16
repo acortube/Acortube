@@ -114,6 +114,48 @@ public sealed class LangPicker : Button
     }
 }
 
+/// <summary>더빙 언어 하나 고르기: 버튼을 누르면 언어 목록이 펼쳐진다 (자막 고르기와 같은 모양).</summary>
+public sealed class DubPicker : Button
+{
+    private readonly List<string> _codes = new() { "" };
+    private readonly List<string> _labels = new();
+    private readonly ChoiceList _list;
+    private readonly TextBlock _label = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+
+    protected override Type StyleKeyOverride => typeof(Button);
+
+    public DubPicker(string current)
+    {
+        Classes.Add("picker");
+        _labels.Add(T("원본 음성 (기본)"));
+        foreach (var c in Langs.Common) { _codes.Add(c); _labels.Add(Langs.Label(c)); }
+        current = (current ?? "").Trim();
+        if (current.Length > 0 && !_codes.Contains(current)) { _codes.Add(current); _labels.Add(Langs.Label(current)); }
+        _list = new ChoiceList(_labels, Math.Max(0, _codes.IndexOf(current)), 320) { MinWidth = 240 };
+        var flyout = new Flyout { Content = _list, Placement = PlacementMode.BottomEdgeAlignedLeft };
+        _list.Changed += () => { UpdateLabel(); flyout.Hide(); };
+        Flyout = flyout;
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        var chevron = Icons.Make("chevron", Look.Muted, 14);
+        var dock = new DockPanel();
+        DockPanel.SetDock(chevron, Dock.Right);
+        dock.Children.Add(chevron);
+        dock.Children.Add(_label);
+        Content = dock;
+        UpdateLabel();
+    }
+
+    public string Value => _codes[Math.Max(0, _list.SelectedIndex)];
+
+    private void UpdateLabel()
+    {
+        int i = Math.Max(0, _list.SelectedIndex);
+        _label.Text = i == 0 ? T("원본 음성 (기본)") : Langs.DubName(_codes[i]);
+        Avalonia.Automation.AutomationProperties.SetName(this, T("더빙 언어") + ": " + _label.Text);
+    }
+}
+
 /// <summary>
 /// 구독마다 받을 설정: 툴바에서 고르는 것 전부 (형식, 자막·더빙, 태그).
 /// 영상마다 다른 값(직접 쓴 태그, 구간)은 구독에 맞지 않아 넣지 않는다.
@@ -124,8 +166,7 @@ public sealed class SubOptionsPanel : StackPanel
     private readonly TextBlock _qualityLabel, _subModeHint;
     private readonly CheckBox _compat, _autoSubs, _tags, _smart, _cover;
     private readonly LangPicker _subLangs;
-    private readonly ComboBox _dub;
-    private readonly List<string> _dubKeys = new() { "" };
+    private readonly DubPicker _dub;
     private readonly Grid _compatRow;
     private readonly List<object> _qualityKeys = new();
     private readonly List<string> _formatKeys = new();
@@ -136,6 +177,7 @@ public sealed class SubOptionsPanel : StackPanel
     {
         _start = start;
         Spacing = 12;
+        Grid.SetIsSharedSizeScope(this, true);   // 이름 칸 폭을 가장 긴 이름에 맞춰 모든 묶음이 같이 정렬
         bool audio = start.Mode == "audio";
 
         // 형식
@@ -145,13 +187,12 @@ public sealed class SubOptionsPanel : StackPanel
         _qualityLabel = Kit.Text(T("화질"), "muted");
         _qualityLabel.VerticalAlignment = VerticalAlignment.Center;
         _compat = Kit.Check(T("편집 호환 (H.264) 우선"), start.CompatH264);
-        var qRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
+        _qualityLabel.Margin = new Thickness(0, 0, 12, 0);
+        var qRow = Kit.LabelGrid();
         Grid.SetColumn(_quality, 1);
         qRow.Children.Add(_qualityLabel);
         qRow.Children.Add(_quality);
-        _compatRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
-        Grid.SetColumn(_compat, 1);
-        _compatRow.Children.Add(_compat);
+        _compatRow = Kit.Indented(_compat);
 
         // 자막·더빙
         _subLangs = new LangPicker(start.SubLangs);
@@ -162,15 +203,8 @@ public sealed class SubOptionsPanel : StackPanel
             SelectedIndex = Math.Max(0, Array.IndexOf(SubModes, start.SubMode)), HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         _subModeHint = Kit.Text(T("음원 파일에는 자막을 넣을 수 없어서 .srt 파일로 저장돼요."), "small", wrap: true);
-        _subModeHint.Margin = new Thickness(100, 0, 0, 0);
-        var dubLabels = new List<string> { T("원본 음성 (기본)") };
-        foreach (var c in Langs.Common) { _dubKeys.Add(c); dubLabels.Add(Langs.Label(c)); }
-        var curDub = (start.DubLang ?? "").Trim();
-        if (curDub.Length > 0 && !_dubKeys.Contains(curDub)) { _dubKeys.Add(curDub); dubLabels.Add(Langs.Label(curDub)); }
-        _dub = new ComboBox { ItemsSource = dubLabels, SelectedIndex = Math.Max(0, _dubKeys.IndexOf(curDub)), HorizontalAlignment = HorizontalAlignment.Stretch };
-        var autoRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
-        Grid.SetColumn(_autoSubs, 1);
-        autoRow.Children.Add(_autoSubs);
+        _dub = new DubPicker(start.DubLang);
+        var autoRow = Kit.Indented(_autoSubs);
 
         // 태그
         _tags = Kit.Check(T("태그 넣기"), audio ? start.AudioTags : start.EmbedMetadata);
@@ -184,12 +218,12 @@ public sealed class SubOptionsPanel : StackPanel
         _format.SelectionChanged += (_, _) => UpdateEnabled();
 
         Children.Add(Kit.Group(T("형식"),
-            Kit.FormRow(T("종류"), _mode, 100), qRow, Kit.FormRow(T("포맷"), _format, 100), _compatRow));
+            Kit.FormRow(T("종류"), _mode, 0), qRow, Kit.FormRow(T("포맷"), _format, 0), _compatRow));
         Children.Add(Kit.Group(T("자막/더빙"),
-            Kit.FormRow(T("자막 언어"), _subLangs, 100), autoRow,
-            Kit.FormRow(T("자막 저장"), _subMode, 100), _subModeHint,
-            Kit.FormRow(T("더빙 언어"), _dub, 100),
-            Kit.Hint(T("영상마다 다르고, 고른 언어 음성이 없는 영상은 원본 음성으로 받아요."), 100)));
+            Kit.FormRow(T("자막 언어"), _subLangs, 0), autoRow,
+            Kit.FormRow(T("자막 저장"), _subMode, 0), Kit.Indented(_subModeHint),
+            Kit.FormRow(T("더빙 언어"), _dub, 0),
+            Kit.Indented(Kit.Hint(T("영상마다 다르고, 고른 언어 음성이 없는 영상은 원본 음성으로 받아요."), 0))));
         Children.Add(Kit.Group(T("태그"), _tags, _smart, _cover));
     }
 
@@ -262,7 +296,7 @@ public sealed class SubOptionsPanel : StackPanel
         var q = _qualityKeys.Count > qi ? _qualityKeys[qi] : null;
         var f = _formatKeys.Count > fi ? _formatKeys[fi] : null;
         var subLangs = _subLangs.Value;
-        var dub = _dubKeys[Math.Max(0, _dub.SelectedIndex)];
+        var dub = _dub.Value;
         var subMode = SubModes[Math.Max(0, _subMode.SelectedIndex)];
         bool autoSubs = _autoSubs.IsOn(), compat = _compat.IsOn(), smart = _smart.IsOn(), cover = _cover.IsOn();
         return _start.With(o =>

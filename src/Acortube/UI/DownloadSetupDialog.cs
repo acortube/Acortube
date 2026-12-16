@@ -79,14 +79,13 @@ public sealed class DownloadSetupDialog : DialogWindow
         _format = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         _qualityLabel = Kit.Text(T("화질"), "muted");
         _qualityLabel.VerticalAlignment = VerticalAlignment.Center;
-        var qRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
+        _qualityLabel.Margin = new Thickness(0, 0, 12, 0);
+        var qRow = Kit.LabelGrid();
         Grid.SetColumn(_quality, 1);
         qRow.Children.Add(_qualityLabel);
         qRow.Children.Add(_quality);
         _compat = Kit.Check(T("편집 호환 (H.264) 우선"), s.CompatH264);
-        _compatRow = new Grid { ColumnDefinitions = new ColumnDefinitions("100,*") };
-        Grid.SetColumn(_compat, 1);
-        _compatRow.Children.Add(_compat);
+        _compatRow = Kit.Indented(_compat);
 
         // ---- 저장 위치 -----------------------------------------------------
         _dir = new TextBox { Text = s.DownloadDir };
@@ -110,14 +109,13 @@ public sealed class DownloadSetupDialog : DialogWindow
         _mode.SelectionChanged += (_, _) => { Keep(); Fill(); };
         _format.SelectionChanged += (_, _) => UpdateEnabled();
 
-        SetBody(new ScrollViewer
-        {
-            Content = Kit.Col(12, head,
-                Kit.Group(T("형식"), Kit.FormRow(T("종류"), _mode, 100), qRow, Kit.FormRow(T("포맷"), _format, 100), _compatRow),
+        var form = Kit.Col(12, head,
+                Kit.Group(T("형식"), Kit.FormRow(T("종류"), _mode, 0), qRow, Kit.FormRow(T("포맷"), _format, 0), _compatRow),
                 Kit.Group(T("저장 위치"), dirRow),
                 Kit.Group(T("자막/더빙"), subsRow),
-                Kit.Group(T("태그"), tagsRow)),
-        });
+                Kit.Group(T("태그"), tagsRow));
+        Grid.SetIsSharedSizeScope(form, true);   // 이름 칸 폭을 가장 긴 이름에 맞춘다
+        SetBody(new ScrollViewer { Content = form });
         if (subscribe != null)   // 채널·재생목록이면 구독(새 영상 자동 받기)도 여기서
         {
             var sub = Kit.Btn(T("구독하기 (새 영상 자동 받기)"), "ghost", T("새 영상이 올라오면 정해 둔 설정으로 자동으로 받아요."), () =>
@@ -127,8 +125,7 @@ public sealed class DownloadSetupDialog : DialogWindow
             });
             LeftButtons.Children.Add(sub);
         }
-        var ok = AddOk(T("다운로드"), Accept);
-        ok.MinWidth = 120;
+        AddOk(T("다운로드"), Accept);
         AddCancel();
     }
 
