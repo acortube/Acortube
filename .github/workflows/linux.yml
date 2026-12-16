@@ -67,14 +67,12 @@ jobs:
 
           Run:   ./Acortube
           The first launch adds Acortube to your app menu and links acortube:// (browser extension) to it.
-          Tools: click [Install missing tools] for yt-dlp and Deno. Install ffmpeg with your package manager,
-                 e.g. sudo apt install ffmpeg  /  sudo dnf install ffmpeg  /  sudo pacman -S ffmpeg
+          Tools: click [Install missing tools] to download yt-dlp, ffmpeg and Deno (one time only).
           Data:  ~/.config/acortube
 
           실행:   ./Acortube
           처음 켜면 프로그램 메뉴에 Acortube 가 생기고 acortube:// 링크(브라우저 확장)가 연결돼요.
-          도구:   [없는 도구 설치]로 yt-dlp, Deno 를 받아요. ffmpeg 는 패키지 관리자로 설치해 주세요.
-                  예) sudo apt install ffmpeg
+          도구:   [없는 도구 설치]를 누르면 yt-dlp, ffmpeg, Deno 를 자동으로 받아요 (한 번만).
           데이터: ~/.config/acortube
           EOF
           sed -i 's/^          //' "$OUT/README.txt"

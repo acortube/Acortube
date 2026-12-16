@@ -72,7 +72,7 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
 
 1. Extract and run `Acortube` in the folder: `tar xzf Acortube-<version>-linux-x64.tar.gz && ./Acortube-<version>-linux-x64/Acortube`
 2. The first launch adds Acortube to your app menu and links `acortube://` (browser extension) to it. If you move the folder, just launch it once again.
-3. Click **[Install missing tools]** for yt-dlp and Deno. Install ffmpeg with your package manager (`sudo apt install ffmpeg`, `sudo dnf install ffmpeg`, `sudo pacman -S ffmpeg`).
+3. On first launch, click **[Install missing tools]** to download yt-dlp, ffmpeg and Deno automatically (one time only).
 
 - Settings, history and tools live in `~/.config/acortube`.
 

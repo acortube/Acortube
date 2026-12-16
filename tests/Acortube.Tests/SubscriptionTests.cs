@@ -272,7 +272,11 @@ public class InstallerTests
         Assert.Equal(new[] { "deno" }, Deps.DownloadSpecFor("deno", "mac", "arm64")!.Members);
         Assert.Equal(new[] { "deno.exe" }, Deps.DownloadSpecFor("deno", "windows", "x64")!.Members);
         Assert.Equal(new[] { "ffmpeg.exe", "ffprobe.exe" }, Deps.DownloadSpecFor("ffmpeg", "windows", "x64")!.Members);
-        Assert.Null(Deps.DownloadSpecFor("ffmpeg", "linux", "x64"));
+        var lx = Deps.DownloadSpecFor("ffmpeg", "linux", "x64")!;
+        Assert.EndsWith("/ffmpeg-master-latest-linux64-gpl.tar.xz", lx.Url);
+        Assert.Equal("tar.xz", lx.Archive);
+        Assert.Equal(new[] { "ffmpeg", "ffprobe" }, lx.Members);
+        Assert.EndsWith("/ffmpeg-master-latest-linuxarm64-gpl.tar.xz", Deps.DownloadSpecFor("ffmpeg", "linux", "arm64")!.Url);
     }
 
     private static string Zip(string path, string name, byte[] data)
@@ -283,6 +287,29 @@ public class InstallerTests
             s.Write(data);
         }
         return new Uri(path).AbsoluteUri;
+    }
+
+    [Fact]
+    public async Task InstallFromTarXz()
+    {
+        // 리눅스 ffmpeg 압축과 같은 모양: 폴더/bin/ffmpeg-t, 폴더/bin/ffprobe-t
+        var tmp = TestSetup.TempDir();
+        var src = Path.Combine(tmp, "src");
+        var bin = Path.Combine(src, "ffmpeg-master-latest-linux64-gpl", "bin");
+        Directory.CreateDirectory(bin);
+        File.WriteAllText(Path.Combine(bin, "ffmpeg-t"), "ff");
+        File.WriteAllText(Path.Combine(bin, "ffprobe-t"), "fp");
+        File.WriteAllText(Path.Combine(src, "ffmpeg-master-latest-linux64-gpl", "LICENSE.txt"), "x");
+        var archive = Path.Combine(tmp, "ffmpeg.tar.xz");
+        var psi = new System.Diagnostics.ProcessStartInfo("tar") { UseShellExecute = false };
+        foreach (var a in new[] { "-cJf", archive, "-C", src, "ffmpeg-master-latest-linux64-gpl" }) psi.ArgumentList.Add(a);
+        using (var p = System.Diagnostics.Process.Start(psi)!) { p.WaitForExit(); Assert.Equal(0, p.ExitCode); }
+
+        var inst = new DepInstaller(new[] { "ffmpeg" });
+        await inst.InstallPartAsync("ffmpeg", new DownloadSpec(new Uri(archive).AbsoluteUri, "tar.xz", new[] { "ffmpeg-t", "ffprobe-t" }));
+        Assert.Equal("ff", File.ReadAllText(Path.Combine(Paths.BinDir(), "ffmpeg-t")));
+        Assert.Equal("fp", File.ReadAllText(Path.Combine(Paths.BinDir(), "ffprobe-t")));
+        Assert.False(File.Exists(Path.Combine(Paths.BinDir(), "LICENSE.txt")));
     }
 
     [Fact]

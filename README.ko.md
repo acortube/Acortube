@@ -72,7 +72,7 @@
 
 1. 압축을 풀고 폴더 안의 `Acortube`를 실행해요: `tar xzf Acortube-<버전>-linux-x64.tar.gz && ./Acortube-<버전>-linux-x64/Acortube`
 2. 처음 켜면 프로그램 메뉴에 Acortube가 생기고, `acortube://` 링크(브라우저 확장)가 이 프로그램에 연결돼요. 폴더를 옮겼으면 한 번 다시 켜면 돼요.
-3. **[없는 도구 설치]**로 yt-dlp와 Deno를 받아요. ffmpeg는 패키지 관리자로 설치해 주세요 (`sudo apt install ffmpeg`, `sudo dnf install ffmpeg`, `sudo pacman -S ffmpeg`).
+3. 처음 켜면 **[없는 도구 설치]**를 눌러 yt-dlp, ffmpeg, Deno를 자동으로 받아요 (한 번만).
 
 - 설정, 기록, 도구는 `~/.config/acortube`에 있어요.
 

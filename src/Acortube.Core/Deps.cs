@@ -224,7 +224,9 @@ public sealed class Deps
                 return new($"{m}/release/ffmpeg.zip", "zip", new[] { "ffmpeg" },
                     Extra: new[] { new DownloadSpec($"{m}/release/ffprobe.zip", "zip", new[] { "ffprobe" }) });
             }
-            return null;   // 리눅스는 패키지 관리자로 설치
+            // 리눅스: yt-dlp 가 만드는 빌드 (glibc 말고는 다른 라이브러리가 필요 없음). tar.xz 안의 bin/ffmpeg, bin/ffprobe
+            var linux = arch == "arm64" ? "ffmpeg-master-latest-linuxarm64-gpl.tar.xz" : "ffmpeg-master-latest-linux64-gpl.tar.xz";
+            return new($"{b}/{linux}", "tar.xz", new[] { "ffmpeg", "ffprobe" });
         }
         return null;
     }

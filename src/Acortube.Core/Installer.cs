@@ -120,8 +120,19 @@ public sealed class DepInstaller
             var extracted = new Dictionary<string, string>();
             var outDir = Path.Combine(tmp, "x");
             Directory.CreateDirectory(outDir);
-            using (var zf = ZipFile.OpenRead(downloaded))
+            if (spec.Archive == "tar.xz")
             {
+                // 리눅스 ffmpeg: tar.xz 는 .NET 만으로 못 풀어서 시스템의 tar 로 푼다 (리눅스는 기본으로 있음)
+                await UntarAsync(downloaded, outDir).ConfigureAwait(false);
+                foreach (var p in Directory.EnumerateFiles(outDir, "*", SearchOption.AllDirectories))
+                {
+                    var b = Path.GetFileName(p);
+                    if (members.Contains(b) && !extracted.ContainsKey(b)) extracted[b] = p;
+                }
+            }
+            else
+            {
+                using var zf = ZipFile.OpenRead(downloaded);
                 foreach (var entry in zf.Entries)
                 {
                     var b = entry.Name;   // 폴더 경로를 뺀 파일 이름
@@ -140,6 +151,27 @@ public sealed class DepInstaller
         finally
         {
             try { Directory.Delete(tmp, true); } catch (Exception) { }
+        }
+    }
+
+    /// <summary>tar.xz 풀기 (시스템 tar: 리눅스 GNU tar, 윈도우·맥 bsdtar).</summary>
+    private async Task UntarAsync(string archive, string outDir)
+    {
+        var psi = new ProcessStartInfo("tar") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true };
+        foreach (var a in new[] { "-xJf", archive, "-C", outDir }) psi.ArgumentList.Add(a);
+        Process p;
+        try { p = Process.Start(psi) ?? throw new IOException("tar"); }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            throw new IOException(T("압축을 풀 'tar' 프로그램이 없어요. 패키지 관리자로 tar 와 xz 를 설치해 주세요."));
+        }
+        using (p)
+        {
+            var err = p.StandardError.ReadToEndAsync();
+            _ = p.StandardOutput.ReadToEndAsync();
+            await p.WaitForExitAsync(_cts.Token).ConfigureAwait(false);
+            if (p.ExitCode != 0)
+                throw new IOException(T("압축을 풀지 못했어요: {err}", ("err", (await err.ConfigureAwait(false)).Trim())));
         }
     }
 
