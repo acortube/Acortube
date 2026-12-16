@@ -1,9 +1,9 @@
 ﻿; Acortube 설치 마법사 (Inno Setup 6)
 ; build_installer.bat 이 dotnet publish 후 자동으로 컴파일합니다.
-; 직접 컴파일: ISCC.exe /DMyAppVersion=0.3.4 installer\Acortube.iss
+; 직접 컴파일: ISCC.exe /DMyAppVersion=0.4.0 installer\Acortube.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.3.4"
+  #define MyAppVersion "0.4.0"
 #endif
 #define MyAppName "Acortube"
 #define MyAppExe "Acortube.exe"
@@ -50,7 +50,15 @@ Name: "desktopicon"; Description: "바탕 화면에 바로가기 만들기"; Gro
 Name: "startup"; Description: "Windows를 켤 때 Acortube 자동 실행"; GroupDescription: "바로가기:"; Flags: unchecked
 
 [Files]
+; dist\Acortube 안에 browser-extension 폴더도 있다 (build_installer.bat 이 넣음)
 Source: "dist\Acortube\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Registry]
+; acortube:// 링크 (브라우저 확장에서 영상 보내기). HKA = 모든 사용자 설치면 HKLM, '나만'이면 HKCU
+Root: HKA; Subkey: "Software\Classes\acortube"; ValueType: string; ValueName: ""; ValueData: "URL:Acortube"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\acortube"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\acortube\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExe}"",0"
+Root: HKA; Subkey: "Software\Classes\acortube\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExe}"" ""%1"""
 
 [Icons]
 ; 시작 메뉴 (모든 앱 목록)

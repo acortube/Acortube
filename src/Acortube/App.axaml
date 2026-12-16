@@ -4,138 +4,252 @@
              Name="Acortube"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <!-- 어두운 테마(빨강 포인트): 기본 컨트롤 색 덮어쓰기 -->
-    <SolidColorBrush x:Key="ButtonBackground" Color="#272a31"/>
-    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#30343d"/>
-    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#22252b"/>
-    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1d1f24"/>
-    <SolidColorBrush x:Key="ButtonForeground" Color="#e8e9ec"/>
-    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#e8e9ec"/>
-    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#e8e9ec"/>
-    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5f6570"/>
-    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3b404b"/>
-    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4a4f5c"/>
-    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#3b404b"/>
-    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#2b2e36"/>
-    <SolidColorBrush x:Key="TextControlBackground" Color="#15161a"/>
-    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#15161a"/>
-    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#15161a"/>
-    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3b404b"/>
-    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4a4f5c"/>
-    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#ff4d4f"/>
-    <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#ff4d4f"/>
-    <SolidColorBrush x:Key="ComboBoxBackground" Color="#15161a"/>
-    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#15161a"/>
-    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3b404b"/>
-    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4a4f5c"/>
-    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#272a31"/>
-    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#3b404b"/>
-    <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#272a31"/>
-    <SolidColorBrush x:Key="ToolTipBackground" Color="#272a31"/>
-    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#3b404b"/>
-    <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#23262d"/>
-    <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#3a2225"/>
-    <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#432629"/>
+    <ResourceDictionary>
+    <!-- 색: 어두운 테마 / 밝은 테마 (설정 → 화면 → 테마). 스타일은 DynamicResource 로 이 색을 쓴다 -->
+    <ResourceDictionary.ThemeDictionaries>
+      <ResourceDictionary x:Key="Dark">
+        <!-- 앱 색 (Look.cs 의 이름과 같다) -->
+        <SolidColorBrush x:Key="AcBg" Color="#141518"/>
+        <SolidColorBrush x:Key="AcText" Color="#e8e9ec"/>
+        <SolidColorBrush x:Key="AcMuted" Color="#9aa0aa"/>
+        <SolidColorBrush x:Key="AcBar" Color="#1a1c20"/>
+        <SolidColorBrush x:Key="AcLine" Color="#2b2e36"/>
+        <SolidColorBrush x:Key="AcSurface" Color="#1d1f24"/>
+        <SolidColorBrush x:Key="AcHover" Color="#23262d"/>
+        <SolidColorBrush x:Key="AcBorder" Color="#3b404b"/>
+        <SolidColorBrush x:Key="AcBorderHover" Color="#4a4f5c"/>
+        <SolidColorBrush x:Key="AcFreshBg" Color="#2a1d1f"/>
+        <SolidColorBrush x:Key="AcFreshBorder" Color="#6a3034"/>
+        <SolidColorBrush x:Key="AcRaised" Color="#272a31"/>
+        <SolidColorBrush x:Key="AcHoverFill" Color="#272a31"/>
+        <SolidColorBrush x:Key="AcPressFill" Color="#30343d"/>
+        <SolidColorBrush x:Key="AcPopup" Color="#272a31"/>
+        <SolidColorBrush x:Key="AcAccentSoft" Color="#3a2225"/>
+        <SolidColorBrush x:Key="AcAccentText" Color="#ff7b7d"/>
+        <SolidColorBrush x:Key="AcAccentTextHover" Color="#ff9a9b"/>
+        <SolidColorBrush x:Key="AcPrimaryDisabledBg" Color="#5a2a2c"/>
+        <SolidColorBrush x:Key="AcPrimaryDisabledFg" Color="#c9a3a4"/>
+        <SolidColorBrush x:Key="AcRowAlt" Color="#18191d"/>
+        <SolidColorBrush x:Key="AcInput" Color="#15161a"/>
+        <SolidColorBrush x:Key="AcInputPressed" Color="#1b1d22"/>
+        <SolidColorBrush x:Key="AcListPressed" Color="#2a2d34"/>
+        <SolidColorBrush x:Key="AcSelected" Color="#3d2427"/>
+        <SolidColorBrush x:Key="AcSelectedHover" Color="#47282b"/>
+        <SolidColorBrush x:Key="AcSelectedPressed" Color="#4f2b2f"/>
+        <SolidColorBrush x:Key="AcNotice" Color="#f5b544"/>
+        <SolidColorBrush x:Key="AcDanger" Color="#ff6b6b"/>
+        <SolidColorBrush x:Key="AcSuccess" Color="#3ecf8e"/>
+        <SolidColorBrush x:Key="AcCanceled" Color="#5b606b"/>
+        <SolidColorBrush x:Key="AcPlaceholder" Color="#6b717c"/>
+        <SolidColorBrush x:Key="AcIcon" Color="#aab0ba"/>
+        <SolidColorBrush x:Key="AcFaint" Color="#454a55"/>
+        <SolidColorBrush x:Key="AcAccent" Color="#ff4d4f"/>
+        <!-- 기본 컨트롤 색 덮어쓰기 -->
+        <SolidColorBrush x:Key="ButtonBackground" Color="#272a31"/>
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#30343d"/>
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#22252b"/>
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1d1f24"/>
+        <SolidColorBrush x:Key="ButtonForeground" Color="#e8e9ec"/>
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#e8e9ec"/>
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#e8e9ec"/>
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5f6570"/>
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3b404b"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4a4f5c"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#3b404b"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#2b2e36"/>
+        <SolidColorBrush x:Key="TextControlBackground" Color="#15161a"/>
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#15161a"/>
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#15161a"/>
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3b404b"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4a4f5c"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#ff4d4f"/>
+        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#ff4d4f"/>
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="#15161a"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#15161a"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3b404b"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4a4f5c"/>
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#272a31"/>
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#3b404b"/>
+        <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#272a31"/>
+        <SolidColorBrush x:Key="ToolTipBackground" Color="#272a31"/>
+        <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#3b404b"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#23262d"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#3a2225"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#432629"/>
+      </ResourceDictionary>
+      <ResourceDictionary x:Key="Light">
+        <!-- 앱 색 (Look.cs 의 이름과 같다) -->
+        <SolidColorBrush x:Key="AcBg" Color="#f4f5f7"/>
+        <SolidColorBrush x:Key="AcText" Color="#1d2025"/>
+        <SolidColorBrush x:Key="AcMuted" Color="#5f6670"/>
+        <SolidColorBrush x:Key="AcBar" Color="#ffffff"/>
+        <SolidColorBrush x:Key="AcLine" Color="#e2e4e8"/>
+        <SolidColorBrush x:Key="AcSurface" Color="#ffffff"/>
+        <SolidColorBrush x:Key="AcHover" Color="#f0f1f4"/>
+        <SolidColorBrush x:Key="AcBorder" Color="#cfd3da"/>
+        <SolidColorBrush x:Key="AcBorderHover" Color="#b3b8c1"/>
+        <SolidColorBrush x:Key="AcFreshBg" Color="#fff1f1"/>
+        <SolidColorBrush x:Key="AcFreshBorder" Color="#f2b3b4"/>
+        <SolidColorBrush x:Key="AcRaised" Color="#eceef1"/>
+        <SolidColorBrush x:Key="AcHoverFill" Color="#e7e9ed"/>
+        <SolidColorBrush x:Key="AcPressFill" Color="#dde0e5"/>
+        <SolidColorBrush x:Key="AcPopup" Color="#ffffff"/>
+        <SolidColorBrush x:Key="AcAccentSoft" Color="#ffe4e4"/>
+        <SolidColorBrush x:Key="AcAccentText" Color="#d93a3d"/>
+        <SolidColorBrush x:Key="AcAccentTextHover" Color="#b82c2f"/>
+        <SolidColorBrush x:Key="AcPrimaryDisabledBg" Color="#f6c3c4"/>
+        <SolidColorBrush x:Key="AcPrimaryDisabledFg" Color="#ffffff"/>
+        <SolidColorBrush x:Key="AcRowAlt" Color="#f9fafb"/>
+        <SolidColorBrush x:Key="AcInput" Color="#ffffff"/>
+        <SolidColorBrush x:Key="AcInputPressed" Color="#f0f1f4"/>
+        <SolidColorBrush x:Key="AcListPressed" Color="#e6e8ec"/>
+        <SolidColorBrush x:Key="AcSelected" Color="#ffe3e3"/>
+        <SolidColorBrush x:Key="AcSelectedHover" Color="#ffd6d6"/>
+        <SolidColorBrush x:Key="AcSelectedPressed" Color="#ffc9ca"/>
+        <SolidColorBrush x:Key="AcNotice" Color="#a86b0c"/>
+        <SolidColorBrush x:Key="AcDanger" Color="#d23b3b"/>
+        <SolidColorBrush x:Key="AcSuccess" Color="#16915a"/>
+        <SolidColorBrush x:Key="AcCanceled" Color="#a3a8b0"/>
+        <SolidColorBrush x:Key="AcPlaceholder" Color="#9aa0aa"/>
+        <SolidColorBrush x:Key="AcIcon" Color="#5f6670"/>
+        <SolidColorBrush x:Key="AcFaint" Color="#c3c7ce"/>
+        <SolidColorBrush x:Key="AcAccent" Color="#ff4d4f"/>
+        <!-- 기본 컨트롤 색 덮어쓰기 -->
+        <SolidColorBrush x:Key="ButtonBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#f3f4f6"/>
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#e8eaee"/>
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#f3f4f6"/>
+        <SolidColorBrush x:Key="ButtonForeground" Color="#1d2025"/>
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#1d2025"/>
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#1d2025"/>
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#a3a8b0"/>
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="#cfd3da"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#b3b8c1"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#cfd3da"/>
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#e2e4e8"/>
+        <SolidColorBrush x:Key="TextControlBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#ffffff"/>
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#ffffff"/>
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#cfd3da"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#b3b8c1"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#ff4d4f"/>
+        <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#ff4d4f"/>
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#ffffff"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#cfd3da"/>
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#b3b8c1"/>
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#d5d8de"/>
+        <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="ToolTipBackground" Color="#ffffff"/>
+        <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#d5d8de"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#f0f1f4"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#ffe4e4"/>
+        <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#ffd9d9"/>
+      </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
     <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+    </ResourceDictionary>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
         <ColorPaletteResources x:Key="Dark" Accent="#ffff4d4f" RegionColor="#ff141518" AltHigh="#ff141518" />
+        <ColorPaletteResources x:Key="Light" Accent="#ffff4d4f" RegionColor="#fff4f5f7" AltHigh="#ffffffff" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
     <Style Selector="Window">
-      <Setter Property="Background" Value="#141518"/>
-      <Setter Property="Foreground" Value="#e8e9ec"/>
+      <Setter Property="Background" Value="{DynamicResource AcBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcText}"/>
       <Setter Property="FontSize" Value="13"/>
     </Style>
 
     <!-- 글자 -->
-    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="#9aa0aa"/></Style>
-    <Style Selector="TextBlock.small"><Setter Property="Foreground" Value="#9aa0aa"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource AcMuted}"/></Style>
+    <Style Selector="TextBlock.small"><Setter Property="Foreground" Value="{DynamicResource AcMuted}"/><Setter Property="FontSize" Value="12"/></Style>
     <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
     <Style Selector="TextBlock.bigTitle"><Setter Property="FontSize" Value="24"/><Setter Property="FontWeight" Value="Bold"/></Style>
     <Style Selector="TextBlock.jobTitle"><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style Selector="TextBlock.notice"><Setter Property="Foreground" Value="#f5b544"/></Style>
-    <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="#ff6b6b"/></Style>
-    <Style Selector="TextBlock.success"><Setter Property="Foreground" Value="#3ecf8e"/></Style>
+    <Style Selector="TextBlock.notice"><Setter Property="Foreground" Value="{DynamicResource AcNotice}"/></Style>
+    <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{DynamicResource AcDanger}"/></Style>
+    <Style Selector="TextBlock.success"><Setter Property="Foreground" Value="{DynamicResource AcSuccess}"/></Style>
     <Style Selector="TextBlock.emptyTitle"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style Selector="TextBlock.empty"><Setter Property="Foreground" Value="#9aa0aa"/><Setter Property="FontSize" Value="14"/></Style>
+    <Style Selector="TextBlock.empty"><Setter Property="Foreground" Value="{DynamicResource AcMuted}"/><Setter Property="FontSize" Value="14"/></Style>
     <Style Selector="TextBlock.section"><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style Selector="TextBlock.groupTitle"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#e8e9ec"/><Setter Property="Margin" Value="0,0,0,2"/></Style>
+    <Style Selector="TextBlock.groupTitle"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource AcText}"/><Setter Property="Margin" Value="0,0,0,2"/></Style>
     <Style Selector="TextBlock.badge">
       <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="11"/>
     </Style>
 
     <!-- 상자 -->
     <Style Selector="Border.toolbar">
-      <Setter Property="Background" Value="#1a1c20"/><Setter Property="BorderBrush" Value="#2b2e36"/>
+      <Setter Property="Background" Value="{DynamicResource AcBar}"/><Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/>
       <Setter Property="BorderThickness" Value="0,0,0,1"/>
     </Style>
     <Style Selector="Border.statusbar">
-      <Setter Property="Background" Value="#1a1c20"/><Setter Property="BorderBrush" Value="#2b2e36"/>
+      <Setter Property="Background" Value="{DynamicResource AcBar}"/><Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/>
       <Setter Property="BorderThickness" Value="0,1,0,0"/>
     </Style>
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#1d1f24"/><Setter Property="BorderBrush" Value="#2b2e36"/>
+      <Setter Property="Background" Value="{DynamicResource AcSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/>
     </Style>
     <Style Selector="Border.group">
-      <Setter Property="Background" Value="#1d1f24"/><Setter Property="BorderBrush" Value="#2b2e36"/>
+      <Setter Property="Background" Value="{DynamicResource AcSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/>
       <Setter Property="Padding" Value="12,8"/>
     </Style>
     <Style Selector="Border.queueItem">
-      <Setter Property="Background" Value="#1d1f24"/><Setter Property="BorderBrush" Value="#2b2e36"/>
+      <Setter Property="Background" Value="{DynamicResource AcSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/>
     </Style>
     <Style Selector="Border.queueItem:pointerover">
-      <Setter Property="Background" Value="#23262d"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="Background" Value="{DynamicResource AcHover}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorder}"/>
     </Style>
     <Style Selector="Border.queueItem.fresh">
-      <Setter Property="Background" Value="#2a1d1f"/><Setter Property="BorderBrush" Value="#6a3034"/>
+      <Setter Property="Background" Value="{DynamicResource AcFreshBg}"/><Setter Property="BorderBrush" Value="{DynamicResource AcFreshBorder}"/>
     </Style>
     <Style Selector="Border.ready">
-      <Setter Property="Background" Value="#1d1f24"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="Background" Value="{DynamicResource AcSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorder}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/>
     </Style>
     <Style Selector="Border.ready.selected"><Setter Property="BorderBrush" Value="#ff4d4f"/></Style>
     <Style Selector="Border.toast">
-      <Setter Property="Background" Value="#272a31"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="Background" Value="{DynamicResource AcPopup}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorder}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/>
-      <Setter Property="BoxShadow" Value="0 4 24 0 #8C000000"/>
+      <Setter Property="BoxShadow" Value="0 4 24 0 #59000000"/>
     </Style>
     <Style Selector="Border.thumb">
-      <Setter Property="Background" Value="#272a31"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="{DynamicResource AcRaised}"/><Setter Property="CornerRadius" Value="8"/>
       <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="Border.pill">
-      <Setter Property="Background" Value="#272a31"/><Setter Property="CornerRadius" Value="11"/>
+      <Setter Property="Background" Value="{DynamicResource AcRaised}"/><Setter Property="CornerRadius" Value="11"/>
       <Setter Property="Padding" Value="10,3"/>
     </Style>
-    <Style Selector="Border.pill > TextBlock"><Setter Property="Foreground" Value="#9aa0aa"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="Border.pill > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AcMuted}"/><Setter Property="FontSize" Value="12"/></Style>
     <Style Selector="Border.pillAccent">
-      <Setter Property="Background" Value="#3a2225"/><Setter Property="CornerRadius" Value="11"/>
+      <Setter Property="Background" Value="{DynamicResource AcAccentSoft}"/><Setter Property="CornerRadius" Value="11"/>
       <Setter Property="Padding" Value="10,3"/>
     </Style>
-    <Style Selector="Border.pillAccent > TextBlock"><Setter Property="Foreground" Value="#ff7b7d"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="Border.pillAccent > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AcAccentText}"/><Setter Property="FontSize" Value="12"/></Style>
     <Style Selector="Border.divider">
-      <Setter Property="Background" Value="#2b2e36"/><Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource AcLine}"/><Setter Property="Height" Value="1"/>
     </Style>
     <Style Selector="Border.headerRow">
-      <Setter Property="BorderBrush" Value="#2b2e36"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
       <Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style Selector="Border.headerRow TextBlock"><Setter Property="Foreground" Value="#9aa0aa"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="Border.headerRow TextBlock"><Setter Property="Foreground" Value="{DynamicResource AcMuted}"/><Setter Property="FontSize" Value="12"/></Style>
     <Style Selector="Border.row">
       <Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="6"/>
       <Setter Property="Padding" Value="8,6"/>
     </Style>
-    <Style Selector="Border.row.alt"><Setter Property="Background" Value="#18191d"/></Style>
-    <Style Selector="Border.row:pointerover"><Setter Property="Background" Value="#23262d"/></Style>
+    <Style Selector="Border.row.alt"><Setter Property="Background" Value="{DynamicResource AcRowAlt}"/></Style>
+    <Style Selector="Border.row:pointerover"><Setter Property="Background" Value="{DynamicResource AcHover}"/></Style>
 
     <!-- 버튼 -->
     <Style Selector="Button"><Setter Property="Padding" Value="14,6"/><Setter Property="CornerRadius" Value="8"/></Style>
@@ -152,34 +266,34 @@
       <Setter Property="Foreground" Value="White"/>
     </Style>
     <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#5a2a2c"/><Setter Property="BorderBrush" Value="#5a2a2c"/>
-      <Setter Property="Foreground" Value="#c9a3a4"/>
+      <Setter Property="Background" Value="{DynamicResource AcPrimaryDisabledBg}"/><Setter Property="BorderBrush" Value="{DynamicResource AcPrimaryDisabledBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcPrimaryDisabledFg}"/>
     </Style>
     <Style Selector="Button.ghost">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#9aa0aa"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcMuted}"/>
     </Style>
     <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#272a31"/><Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#e8e9ec"/>
+      <Setter Property="Background" Value="{DynamicResource AcHoverFill}"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcText}"/>
     </Style>
     <Style Selector="Button.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
     <Style Selector="Button.link">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Foreground" Value="#ff7b7d"/><Setter Property="Padding" Value="0,2"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcAccentText}"/><Setter Property="Padding" Value="0,2"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#ff9a9b"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource AcAccentTextHover}"/>
     </Style>
     <Style Selector="Button.icon">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Padding" Value="6"/><Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#272a31"/>
+      <Setter Property="Background" Value="{DynamicResource AcHoverFill}"/>
     </Style>
     <Style Selector="Button.chip">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
@@ -187,19 +301,19 @@
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#272a31"/>
+      <Setter Property="Background" Value="{DynamicResource AcHoverFill}"/>
     </Style>
     <Style Selector="Button.tab">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0,0,0,2"/><Setter Property="CornerRadius" Value="0"/>
-      <Setter Property="Foreground" Value="#9aa0aa"/><Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Foreground" Value="{DynamicResource AcMuted}"/><Setter Property="Padding" Value="16,8"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#e8e9ec"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource AcText}"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
-    <Style Selector="Button.tab.selected"><Setter Property="Foreground" Value="#e8e9ec"/><Setter Property="BorderBrush" Value="#ff4d4f"/></Style>
+    <Style Selector="Button.tab.selected"><Setter Property="Foreground" Value="{DynamicResource AcText}"/><Setter Property="BorderBrush" Value="#ff4d4f"/></Style>
     <Style Selector="Button.tab.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BorderBrush" Value="#ff4d4f"/>
     </Style>
@@ -207,64 +321,64 @@
 
     <!-- 진행 막대 -->
     <Style Selector="ProgressBar">
-      <Setter Property="Foreground" Value="#ff4d4f"/><Setter Property="Background" Value="#2b2e36"/>
+      <Setter Property="Foreground" Value="#ff4d4f"/><Setter Property="Background" Value="{DynamicResource AcLine}"/>
       <Setter Property="MinHeight" Value="4"/><Setter Property="Height" Value="4"/><Setter Property="CornerRadius" Value="2"/>
     </Style>
     <Style Selector="ProgressBar.thin"><Setter Property="Height" Value="3"/><Setter Property="MinHeight" Value="3"/><Setter Property="CornerRadius" Value="0"/><Setter Property="Background" Value="Transparent"/></Style>
-    <Style Selector="ProgressBar.done"><Setter Property="Foreground" Value="#3ecf8e"/></Style>
-    <Style Selector="ProgressBar.failed"><Setter Property="Foreground" Value="#ff6b6b"/></Style>
-    <Style Selector="ProgressBar.canceled"><Setter Property="Foreground" Value="#5b606b"/></Style>
+    <Style Selector="ProgressBar.done"><Setter Property="Foreground" Value="{DynamicResource AcSuccess}"/></Style>
+    <Style Selector="ProgressBar.failed"><Setter Property="Foreground" Value="{DynamicResource AcDanger}"/></Style>
+    <Style Selector="ProgressBar.canceled"><Setter Property="Foreground" Value="{DynamicResource AcCanceled}"/></Style>
 
     <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="10,4"/><Setter Property="MinHeight" Value="28"/></Style>
     <!-- 입력칸들 높이를 28로 맞춰 줄 간격을 줄인다 (기본 32) -->
     <Style Selector="ComboBox"><Setter Property="MinHeight" Value="28"/><Setter Property="Padding" Value="10,3,8,4"/></Style>
     <Style Selector="TextBox.url"><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="12,8"/></Style>
-    <Style Selector="TextBox.bad"><Setter Property="BorderBrush" Value="#ff6b6b"/></Style>
-    <Style Selector="ListBox"><Setter Property="Background" Value="#15161a"/><Setter Property="CornerRadius" Value="8"/>
-      <Setter Property="BorderBrush" Value="#2b2e36"/><Setter Property="BorderThickness" Value="1"/></Style>
+    <Style Selector="TextBox.bad"><Setter Property="BorderBrush" Value="{DynamicResource AcDanger}"/></Style>
+    <Style Selector="ListBox"><Setter Property="Background" Value="{DynamicResource AcInput}"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/><Setter Property="BorderThickness" Value="1"/></Style>
     <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,4"/><Setter Property="MinHeight" Value="0"/></Style>
     <!-- 고른 줄: 기본(강조색 빨강)은 너무 진해서 어두운 붉은 톤으로 -->
-    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#23262d"/></Style>
-    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2a2d34"/></Style>
-    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3d2427"/></Style>
-    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#47282b"/></Style>
-    <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#4f2b2f"/></Style>
-    <Style Selector="Border.choiceList"><Setter Property="Background" Value="#15161a"/><Setter Property="CornerRadius" Value="8"/>
-      <Setter Property="BorderBrush" Value="#2b2e36"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="0,4"/></Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcHover}"/></Style>
+    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcListPressed}"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelected}"/></Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelectedHover}"/></Style>
+    <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelectedPressed}"/></Style>
+    <Style Selector="Border.choiceList"><Setter Property="Background" Value="{DynamicResource AcInput}"/><Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AcLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="0,4"/></Style>
     <Style Selector="FlyoutPresenter Border.choiceList"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
     <!-- 콤보박스처럼 보이는 버튼 (자막 언어 고르기) -->
     <Style Selector="Button.picker">
-      <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="Background" Value="{DynamicResource AcInput}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorder}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/>
       <Setter Property="Padding" Value="10,3,9,4"/><Setter Property="MinHeight" Value="28"/>
     </Style>
     <Style Selector="Button.picker:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#4a4f5c"/>
+      <Setter Property="Background" Value="{DynamicResource AcInput}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorderHover}"/>
     </Style>
     <Style Selector="Button.picker:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1b1d22"/>
+      <Setter Property="Background" Value="{DynamicResource AcInputPressed}"/>
     </Style>
     <!-- 숫자 조절기 [−] 값 [+] -->
     <Style Selector="Border.stepper">
-      <Setter Property="Background" Value="#15161a"/><Setter Property="BorderBrush" Value="#3b404b"/>
+      <Setter Property="Background" Value="{DynamicResource AcInput}"/><Setter Property="BorderBrush" Value="{DynamicResource AcBorder}"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="ClipToBounds" Value="True"/>
     </Style>
-    <Style Selector="Border.stepper:pointerover"><Setter Property="BorderBrush" Value="#4a4f5c"/></Style>
+    <Style Selector="Border.stepper:pointerover"><Setter Property="BorderBrush" Value="{DynamicResource AcBorderHover}"/></Style>
     <Style Selector="Border.stepper:focus-visible"><Setter Property="BorderBrush" Value="#ff4d4f"/></Style>
     <Style Selector="RepeatButton.stepperBtn">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="0"/>
     </Style>
-    <Style Selector="RepeatButton.stepperBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#272a31"/></Style>
-    <Style Selector="RepeatButton.stepperBtn:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#30343d"/></Style>
+    <Style Selector="RepeatButton.stepperBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcHoverFill}"/></Style>
+    <Style Selector="RepeatButton.stepperBtn:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcPressFill}"/></Style>
     <Style Selector="RepeatButton.stepperBtn:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
     <Style Selector="RepeatButton.stepperBtn:disabled"><Setter Property="Opacity" Value="0.3"/></Style>
     <!-- 콤보박스 목록: 테두리 안쪽 빈 줄(마우스가 닿아도 아무것도 안 골라지는 곳)을 없애고 항목 간격을 좁게 -->
     <Style Selector="ComboBox /template/ Border#PopupBorder"><Setter Property="Padding" Value="3"/></Style>
     <Style Selector="ComboBox /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="Margin" Value="0"/></Style>
     <Style Selector="ComboBoxItem"><Setter Property="Padding" Value="10,5,10,6"/><Setter Property="MinHeight" Value="0"/><Setter Property="CornerRadius" Value="6"/></Style>
-    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3d2427"/></Style>
-    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#47282b"/></Style>
-    <Style Selector="ComboBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#4f2b2f"/></Style>
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelected}"/></Style>
+    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelectedHover}"/></Style>
+    <Style Selector="ComboBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource AcSelectedPressed}"/></Style>
     <!-- 칩·더 보기 메뉴도 같은 식으로: 위아래 빈 줄 없애고 항목 간격 좁게 -->
     <Style Selector="MenuFlyoutPresenter"><Setter Property="Padding" Value="3"/></Style>
     <Style Selector="MenuFlyoutPresenter /template/ ScrollViewer"><Setter Property="Margin" Value="0"/></Style>

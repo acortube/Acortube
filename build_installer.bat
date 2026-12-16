@@ -34,6 +34,18 @@ echo [2/4] 프로그램 빌드 중... (1~2분 걸려요)
 if exist "dist\Acortube" rmdir /s /q "dist\Acortube"
 dotnet publish src\Acortube\Acortube.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:PublishReadyToRun=true -p:DebugType=none --nologo -v q -o dist\Acortube
 if not exist "dist\Acortube\Acortube.exe" goto fail
+rem 브라우저 확장 (설정 → 브라우저 연동 → [확장 프로그램 폴더 열기]) - 설치판·포터블 모두 실행 파일 옆에.
+rem 소스는 이 폴더 옆의 Acortube-Extension (빌드 폴더 _build\v버전 에서 돌리면 두 단계 위)
+set "EXT="
+if exist "..\Acortube-Extension\manifest.json" set "EXT=..\Acortube-Extension"
+if not defined EXT if exist "..\..\Acortube-Extension\manifest.json" set "EXT=..\..\Acortube-Extension"
+if not defined EXT (
+    echo 브라우저 확장 소스^(Acortube-Extension 폴더^)를 찾지 못했어요. 이 폴더 옆에 두세요.
+    goto fail
+)
+xcopy /e /i /q /y "%EXT%" "dist\Acortube\browser-extension" >nul
+if exist "dist\Acortube\browser-extension\.git" rmdir /s /q "dist\Acortube\browser-extension\.git"
+if not exist "dist\Acortube\browser-extension\manifest.json" goto fail
 
 rem ---- 4. 버전 ----
 for /f "usebackq tokens=3 delims=<>" %%v in (`findstr /r /c:"<Version>" Directory.Build.props`) do set "VER=%%v"

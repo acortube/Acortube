@@ -179,7 +179,7 @@ public sealed partial class MainWindow : Window
         var tabDock = new DockPanel();
         tabDock.Children.Add(tabRight);
         tabDock.Children.Add(tabs);
-        var tabRow = new Border { Child = tabDock, BorderBrush = Look.Brush("#2b2e36"), BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 0, 0, 10) };
+        var tabRow = new Border { Child = tabDock, BorderBrush = Look.Brush(Look.Line), BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 0, 0, 10) };
         DockPanel.SetDock(tabRow, Dock.Top);
         body.Children.Add(tabRow);
 
@@ -194,7 +194,7 @@ public sealed partial class MainWindow : Window
             TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = TextWrapping.Wrap,
         };
         _qEmptySub.Classes.Add("empty");
-        var emptyIcon = Icons.Make("download", "#454a55", 56);
+        var emptyIcon = Icons.Make("download", Look.Faint, 56);
         emptyIcon.HorizontalAlignment = HorizontalAlignment.Center;
         _qEmpty = new StackPanel { Spacing = 6, Margin = new Thickness(0, 56, 0, 0), Children = { emptyIcon, _qEmptyTitle, _qEmptySub } };
         var listCol = new StackPanel { Spacing = 8, Margin = new Thickness(0, 2, 8, 8), Children = { _readyPanel, _qEmpty, _jobsPanel } };

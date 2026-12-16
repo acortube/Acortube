@@ -33,6 +33,9 @@ public sealed class Settings
     };
 
     [JsonPropertyName("language")] public string Language { get; set; } = "auto";
+    /// <summary>화면 테마: dark(기본) / light / auto(시스템 설정 따라가기)</summary>
+    [JsonPropertyName("theme")] public string Theme { get; set; } = "dark";
+    public static readonly string[] Themes = { "dark", "light", "auto" };
     [JsonPropertyName("download_dir")] public string DownloadDir { get; set; } = Paths.DefaultDownloadDir();
     [JsonPropertyName("max_concurrent")] public int MaxConcurrent { get; set; } = 2;
 
@@ -117,6 +120,7 @@ public sealed class Settings
         }
         s.MaxConcurrent = Math.Clamp(s.MaxConcurrent, 1, 5);
         if (s.Language != Auto && !IsSupported(s.Language)) s.Language = Auto;
+        if (Array.IndexOf(Themes, s.Theme) < 0) s.Theme = "dark";
         if (s.Mode is not ("video" or "audio")) s.Mode = "video";
         if (s.SubMode is not ("embed" or "file" or "both")) s.SubMode = "embed";
         return s;

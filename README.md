@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-**A desktop YouTube downloader (GUI) for Windows and macOS, powered by yt-dlp**
+**A desktop YouTube downloader (GUI) for Windows, macOS and Linux, powered by yt-dlp**
 
 Paste a link, pick the quality and format, and Acortube downloads it.
 The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube is the friendly window on top of it.
@@ -26,6 +26,7 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
   - Files that already exist are marked "skipped", with an [Overwrite] button.
   - Removing an item from the list also cleans up its partial files (`.part`, etc.).
 - **Instant download**: With the toolbar switch on, clicking [Paste link] starts downloading right away with the current settings. Playlists open a selection window.
+- **Browser extension**: Adds an [Acortube] button to YouTube video pages in Chrome, Edge and Whale, plus right-click → [Send to Acortube], to download in the app right away (`acortube://` links).
 - **Subscriptions (auto backup)**: Subscribe to a channel or playlist, and new videos are downloaded automatically with the settings you chose.
   - Choose what to get at first: only new videos from now on, the 5 latest too, or everything already there.
   - Shorts and past live streams can be skipped. Each subscription saves into its own folder.
@@ -33,7 +34,7 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
 - **History**: Open downloaded files or their folder, or download again
 - **Automatic tool setup**: On first run, install yt-dlp, ffmpeg and Deno with one click. yt-dlp updates are checked once a day.
 - **Languages**: English and Korean. Choose under [Settings → Language], or leave it on "Auto" to follow the system language. Takes effect after a restart.
-- **Also**: Dark theme, drag and drop links onto the window, a notification when downloads finish, single-instance app, and an About window (F1) with "Copy info" for bug reports
+- **Also**: Dark and light themes (Settings → Appearance, or follow the system setting), drag and drop links onto the window, a notification when downloads finish, single-instance app, and an About window (F1) with "Copy info" for bug reports
 
 ## Installing
 
@@ -45,6 +46,8 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
 | `Acortube-<version>-Portable-win64.zip` | Windows 10/11 | **Portable**. No installation: extract to a new folder and run `Acortube.exe`. |
 | `Acortube-<version>-macOS-arm64.dmg` | macOS 12+ (Apple Silicon: M1/M2/M3/M4) | **Mac app** for Apple Silicon Macs. |
 | `Acortube-<version>-macOS-x64.dmg` | macOS 12+ (Intel) | **Mac app** for Intel Macs. |
+| `Acortube-<version>-linux-x64.tar.gz` | Linux (64-bit PC) | **Linux build**. Extract and run `./Acortube`. |
+| `Acortube-<version>-linux-arm64.tar.gz` | Linux (ARM, e.g. Raspberry Pi 5) | **Linux build** (ARM). |
 
 ### Windows
 
@@ -64,6 +67,14 @@ The downloading is done by [yt-dlp](https://github.com/yt-dlp/yt-dlp); Acortube 
 3. On first launch, click **[Install missing tools]** to download yt-dlp, ffmpeg and Deno automatically (only once).
 
 - Settings, history and tools live in `~/Library/Application Support/Acortube`.
+
+### Linux
+
+1. Extract and run `Acortube` in the folder: `tar xzf Acortube-<version>-linux-x64.tar.gz && ./Acortube-<version>-linux-x64/Acortube`
+2. The first launch adds Acortube to your app menu and links `acortube://` (browser extension) to it. If you move the folder, just launch it once again.
+3. Click **[Install missing tools]** for yt-dlp and Deno. Install ffmpeg with your package manager (`sudo apt install ffmpeg`, `sudo dnf install ffmpeg`, `sudo pacman -S ffmpeg`).
+
+- Settings, history and tools live in `~/.config/acortube`.
 
 ### iPhone
 
@@ -89,6 +100,16 @@ With [Instant] on, steps 2 and 3 are skipped.
 
 Check interval and **Keep running in the tray when the window is closed** are under [Settings → Subscriptions (auto backup)]. To quit completely while running in the tray, right-click the tray icon → [Quit].
 
+### Browser extension
+
+1. In Acortube, click **[Settings → Browser integration → Open extension folder]**.
+2. In your browser, open `chrome://extensions` (Edge: `edge://extensions`, Whale: `whale://extensions`) and turn on **Developer mode**.
+3. Click **[Load unpacked]** and choose the folder opened in step 1.
+
+Now you can send a video with the **[Acortube]** button on YouTube video pages, the right-click menu on YouTube links and pages, or the Acortube toolbar icon. The first time, the browser asks whether to open Acortube; allow it. With Instant download on it downloads right away; otherwise the settings window opens.
+
+You can also make `acortube://download?url=<URL-encoded address>` links yourself. On Windows they are linked automatically every time Acortube starts (the copy you started last receives them). On Mac they are built into the app.
+
 ### Troubleshooting
 
 | Problem | Solution |
@@ -110,7 +131,7 @@ Check interval and **Keep running in the tray when the window is closed** are un
 
 ## Project structure
 
-Acortube is written in C# (.NET 10) with [Avalonia](https://avaloniaui.net/), so the same code runs on Windows and macOS.
+Acortube is written in C# (.NET 10) with [Avalonia](https://avaloniaui.net/), so the same code runs on Windows, macOS and Linux.
 Up to 0.3.0 it was a Python/PySide6 app; that code is kept in the `v0.3.0` tag.
 
 ```
@@ -135,6 +156,7 @@ tests/Acortube.Tests/        Unit tests (xUnit)
 installer/Acortube.iss       Windows installer script (Inno Setup)
 build_installer.bat          Tests, builds, and makes the installer and portable zip in one go
 .github/workflows/macos.yml  Builds the macOS DMGs (Apple Silicon / Intel)
+.github/workflows/linux.yml  Builds the Linux tar.gz files (x64 / arm64)
 ```
 
 yt-dlp is **called as a separate executable** rather than bundled as a library. YouTube changes often, and this way `yt-dlp -U` is enough to keep up without rebuilding the app.
@@ -148,6 +170,8 @@ dotnet run --project src/Acortube       # run
 dotnet test                              # tests
 build_installer.bat                      # Windows: installer and portable zip in dist
 ```
+
+The browser extension source is a separate repository ([Acortube-Extension](https://github.com/acortube/Acortube-Extension)). Put it in an `Acortube-Extension` folder next to this repository; the dev build and `build_installer.bat` use it from there.
 
 ## Adding a translation
 

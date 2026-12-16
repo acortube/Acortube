@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-**yt-dlp 기반 유튜브 다운로더 (GUI) · Windows / macOS**
+**yt-dlp 기반 유튜브 다운로더 (GUI) · Windows / macOS / Linux**
 
 주소를 붙여넣고 화질과 형식을 고르면 받아주는 데스크톱 프로그램이에요.
 다운로드는 [yt-dlp](https://github.com/yt-dlp/yt-dlp)가 하고, Acortube는 그걸 편하게 쓰게 해 주는 화면이에요.
@@ -26,6 +26,7 @@
   - 이미 받은 파일은 '건너뜀'으로 표시하고 [덮어쓰기] 버튼을 보여줘요.
   - 목록에서 지우면 받다 만 파일(`.part` 등)도 함께 정리해요.
 - **바로 받기**: 툴바의 스위치를 켜면 [링크 붙여넣기]를 누르자마자 지금 설정으로 받아요. 재생목록은 고르는 창이 떠요.
+- **브라우저 확장**: 크롬·엣지·웨일의 유튜브 영상 페이지에 [Acortube] 버튼이 생기고, 오른쪽 클릭 → [Acortube로 보내기]로 앱에서 바로 받아요 (`acortube://` 링크).
 - **구독 (자동 백업)**: 채널이나 재생목록을 구독하면 새 영상이 올라올 때 정해 둔 설정으로 자동으로 받아요.
   - 처음에 무엇을 받을지 골라요: 앞으로 올라오는 영상만, 최근 5개도, 지금 있는 영상도 모두.
   - 쇼츠와 지난 라이브는 뺄 수 있어요. 구독마다 따로 폴더에 저장돼요.
@@ -33,7 +34,7 @@
 - **기록**: 받은 파일 열기, 폴더 열기, 다시 받기
 - **도구 자동 설치**: 처음 실행할 때 yt-dlp, ffmpeg, Deno를 버튼 하나로 설치해요. yt-dlp 업데이트는 하루에 한 번만 확인해요.
 - **다국어**: 한국어와 English를 지원해요. [설정 → 언어 / Language]에서 고르거나 '자동'(시스템 언어)으로 둘 수 있고, 다시 켜면 적용돼요.
-- **그 밖에**: 어두운 테마, 창에 주소 끌어다 놓기, 다 받으면 알림, 한 번에 하나만 실행, 앱 정보(F1)에서 문제 신고용 정보 복사
+- **그 밖에**: 어두운·밝은 테마 (설정 → 화면, 시스템 설정 따라가기도 돼요), 창에 주소 끌어다 놓기, 다 받으면 알림, 한 번에 하나만 실행, 앱 정보(F1)에서 문제 신고용 정보 복사
 
 ## 설치하기
 
@@ -45,6 +46,8 @@
 | `Acortube-<버전>-Portable-win64.zip` | Windows 10/11 | **포터블**. 설치 없이 새 폴더에 압축을 풀고 `Acortube.exe`를 실행해요. |
 | `Acortube-<버전>-macOS-arm64.dmg` | macOS 12 이상 (Apple Silicon: M1/M2/M3/M4) | **Mac 앱**. Apple Silicon Mac용이에요. |
 | `Acortube-<버전>-macOS-x64.dmg` | macOS 12 이상 (Intel) | **Mac 앱**. Intel Mac용이에요. |
+| `Acortube-<버전>-linux-x64.tar.gz` | 리눅스 (64비트 PC) | **리눅스 판**. 압축을 풀고 `./Acortube`를 실행해요. |
+| `Acortube-<버전>-linux-arm64.tar.gz` | 리눅스 (ARM, 라즈베리 파이 5 등) | **리눅스 판** (ARM). |
 
 ### Windows
 
@@ -64,6 +67,14 @@
 3. 처음 켜면 **[없는 도구 설치]**를 눌러 yt-dlp, ffmpeg, Deno를 자동으로 받아요 (한 번만).
 
 - 설정, 기록, 도구는 `~/Library/Application Support/Acortube`에 있어요.
+
+### 리눅스
+
+1. 압축을 풀고 폴더 안의 `Acortube`를 실행해요: `tar xzf Acortube-<버전>-linux-x64.tar.gz && ./Acortube-<버전>-linux-x64/Acortube`
+2. 처음 켜면 프로그램 메뉴에 Acortube가 생기고, `acortube://` 링크(브라우저 확장)가 이 프로그램에 연결돼요. 폴더를 옮겼으면 한 번 다시 켜면 돼요.
+3. **[없는 도구 설치]**로 yt-dlp와 Deno를 받아요. ffmpeg는 패키지 관리자로 설치해 주세요 (`sudo apt install ffmpeg`, `sudo dnf install ffmpeg`, `sudo pacman -S ffmpeg`).
+
+- 설정, 기록, 도구는 `~/.config/acortube`에 있어요.
 
 ### 아이폰
 
@@ -89,6 +100,16 @@
 
 확인 간격과 **창을 닫아도 트레이에서 계속 실행**은 [설정 → 구독 (자동 백업)]에 있어요. 트레이에서 실행 중일 때 완전히 끄려면 트레이 아이콘을 오른쪽 클릭 → [종료]를 눌러요.
 
+### 브라우저 확장
+
+1. Acortube의 **[설정 → 브라우저 연동 → 확장 프로그램 폴더 열기]**를 눌러요.
+2. 브라우저 주소창에 `chrome://extensions` (엣지 `edge://extensions`, 웨일 `whale://extensions`)를 열고 **개발자 모드**를 켜요.
+3. **[압축해제된 확장 프로그램을 로드합니다]**를 누르고 1번에서 열린 폴더를 골라요.
+
+이제 유튜브 영상 페이지의 **[Acortube]** 버튼, 유튜브 링크·페이지의 오른쪽 클릭 메뉴, 툴바의 Acortube 아이콘으로 영상을 보낼 수 있어요. 처음 보낼 때 브라우저가 "Acortube를 열까요?"라고 물으면 허용해 주세요. '바로 받기'가 켜져 있으면 바로 받고, 꺼져 있으면 설정 창이 떠요.
+
+`acortube://download?url=<주소를 URL 인코딩>` 링크를 직접 만들어 써도 돼요. Windows는 Acortube를 켤 때마다 이 링크가 자동으로 연결돼요 (마지막으로 켠 Acortube가 받아요). 맥은 앱에 들어 있어요.
+
 ### 문제가 생기면
 
 | 상황 | 해결 방법 |
@@ -110,7 +131,7 @@
 
 ## 구조
 
-Acortube는 C#(.NET 10)과 [Avalonia](https://avaloniaui.net/)로 만들어서, 같은 코드가 Windows와 macOS에서 돌아가요.
+Acortube는 C#(.NET 10)과 [Avalonia](https://avaloniaui.net/)로 만들어서, 같은 코드가 Windows, macOS, 리눅스에서 돌아가요.
 0.3.0까지는 Python/PySide6 앱이었고, 그 코드는 `v0.3.0` 태그에 남아 있어요.
 
 ```
@@ -135,6 +156,7 @@ tests/Acortube.Tests/        단위 테스트 (xUnit)
 installer/Acortube.iss       Windows 설치 마법사 스크립트 (Inno Setup)
 build_installer.bat          테스트, 빌드, 설치 파일·포터블 zip 만들기를 한 번에
 .github/workflows/macos.yml  macOS DMG 빌드 (Apple Silicon / Intel)
+.github/workflows/linux.yml  리눅스 tar.gz 빌드 (x64 / arm64)
 ```
 
 yt-dlp를 라이브러리로 넣지 않고 **별도 실행 파일로 호출**해요. 유튜브가 자주 바뀌어도 프로그램을 다시 빌드하지 않고 `yt-dlp -U`만으로 바로 대응할 수 있어요.
@@ -148,6 +170,8 @@ dotnet run --project src/Acortube       # 실행
 dotnet test                              # 테스트
 build_installer.bat                      # Windows: dist 에 설치 파일과 포터블 zip
 ```
+
+브라우저 확장 소스는 별도 저장소([Acortube-Extension](https://github.com/acortube/Acortube-Extension))예요. 이 저장소 옆 `Acortube-Extension` 폴더에 두면 개발판과 `build_installer.bat`이 찾아 써요.
 
 ## 번역 추가하기
 

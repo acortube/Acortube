@@ -102,8 +102,8 @@ public static class DesktopNotifier
         grid.Children.Add(col);
         var border = new Border
         {
-            Child = grid, Padding = new Thickness(14, 12), Background = Look.Brush("#272a31"),
-            BorderBrush = Look.Brush("#3b404b"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
+            Child = grid, Padding = new Thickness(14, 12), Background = Look.Brush(Look.Popup),
+            BorderBrush = Look.Brush(Look.Border), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
         };
         var w = new Window
         {

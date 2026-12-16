@@ -1,0 +1,102 @@
+# 리눅스 판 빌드: 태그(v*)를 올리거나 직접 실행하면 x64 / arm64 용 tar.gz 를 만든다.
+# 압축을 풀고 ./Acortube 를 실행하면 된다. 처음 켤 때 프로그램 메뉴와 acortube:// 링크가 자동으로 등록된다.
+name: Linux build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      # 브라우저 확장 소스 (별도 저장소)
+      - uses: actions/checkout@v4
+        with:
+          repository: acortube/Acortube-Extension
+          path: Acortube-Extension
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Tests
+        run: dotnet test tests/Acortube.Tests -c Release
+
+      - name: Version
+        id: ver
+        run: |
+          VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          test -n "$VER"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "Acortube $VER (${{ matrix.arch }})"
+
+      - name: Build app
+        run: |
+          NAME="Acortube-${{ steps.ver.outputs.ver }}-linux-${{ matrix.arch }}"
+          OUT="dist/$NAME"
+          dotnet publish src/Acortube/Acortube.csproj -c Release -r linux-${{ matrix.arch }} --self-contained \
+            -p:PublishReadyToRun=true -p:DebugType=none -o "$OUT"
+          chmod +x "$OUT/Acortube"
+          cp assets/icon-1024.png "$OUT/acortube.png"
+          cp LICENSE "$OUT/"
+
+          # 브라우저 확장 (설정 → 브라우저 연동 → [확장 프로그램 폴더 열기])
+          mkdir -p "$OUT/browser-extension"
+          rsync -a --exclude .git Acortube-Extension/ "$OUT/browser-extension/"
+
+          cat > "$OUT/README.txt" <<'EOF'
+          Acortube (Linux)
+
+          Run:   ./Acortube
+          The first launch adds Acortube to your app menu and links acortube:// (browser extension) to it.
+          Tools: click [Install missing tools] for yt-dlp and Deno. Install ffmpeg with your package manager,
+                 e.g. sudo apt install ffmpeg  /  sudo dnf install ffmpeg  /  sudo pacman -S ffmpeg
+          Data:  ~/.config/acortube
+
+          실행:   ./Acortube
+          처음 켜면 프로그램 메뉴에 Acortube 가 생기고 acortube:// 링크(브라우저 확장)가 연결돼요.
+          도구:   [없는 도구 설치]로 yt-dlp, Deno 를 받아요. ffmpeg 는 패키지 관리자로 설치해 주세요.
+                  예) sudo apt install ffmpeg
+          데이터: ~/.config/acortube
+          EOF
+          sed -i 's/^          //' "$OUT/README.txt"
+
+      - name: Smoke test (launch for 10 s)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libice6 libsm6 libfontconfig1 >/dev/null
+          export TUBEGET_HOME="$RUNNER_TEMP/acortube-home"
+          NAME="Acortube-${{ steps.ver.outputs.ver }}-linux-${{ matrix.arch }}"
+          xvfb-run -a "dist/$NAME/Acortube" &
+          sleep 10
+          if pgrep -f "dist/$NAME/Acortube" >/dev/null; then echo "app is running"; pkill -f "dist/$NAME/Acortube"; else echo "app exited early"; exit 1; fi
+
+      - name: Make tar.gz
+        run: |
+          NAME="Acortube-${{ steps.ver.outputs.ver }}-linux-${{ matrix.arch }}"
+          tar -C dist -czf "$NAME.tar.gz" "$NAME"
+          ls -la "$NAME.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Acortube-linux-${{ matrix.arch }}
+          path: Acortube-*-linux-*.tar.gz
+          if-no-files-found: error

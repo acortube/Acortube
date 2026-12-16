@@ -4,7 +4,7 @@ namespace Acortube.Core;
 public static class AppInfo
 {
     public const string Name = "Acortube";
-    public const string Version = "0.3.4";
+    public const string Version = "0.4.0";
     /// <summary>알파(0.0.x) → 베타(0.x) → 정식(1.0.0). 화면에 보일 때는 I18n.T() 로 번역.</summary>
     public const string Stage = "베타";
     public const string RepoUrl = "https://github.com/acortube/Acortube";

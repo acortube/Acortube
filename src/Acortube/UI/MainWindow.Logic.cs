@@ -35,6 +35,9 @@ public sealed partial class MainWindow
     private TagState _vtagState = new();        // 영상(MP4 등) 태그 (영상마다)
     private bool _autoPending;                  // '바로 받기'로 불러온 링크인지
     private bool _setupPending;                 // 불러오면 설정 창을 띄울지 ('바로 받기' 끔)
+    private bool _setupOpen;                    // 받기 전 설정 창이 떠 있는지
+    private readonly Queue<string> _links = new();   // acortube:// 로 받은 주소 (차례로 불러온다)
+    private DispatcherTimer? _linkTimer;
     private bool _panelOpen;
     private bool _loadingUi;
     private string _filter = "all";
@@ -95,6 +98,61 @@ public sealed partial class MainWindow
             DepInstaller.CleanupOldFiles();
             CheckDeps(initial: true);
         };
+    }
+
+    /// <summary>
+    /// acortube:// 링크(브라우저 확장 등)로 받은 주소. 창을 띄우고, 도구 확인·다른 불러오기·설정 창이
+    /// 끝나면 차례로 불러온다. '바로 받기'가 켜져 있으면 바로 받고, 꺼져 있으면 설정 창이 뜬다.
+    /// </summary>
+    public void OpenLink(string url)
+    {
+        RaiseWindow();
+        _links.Enqueue(url);
+        _lastClip = url;   // 같은 주소가 클립보드에 있어도 두 번 불러오지 않게
+        if (_linkTimer == null)
+        {
+            _linkTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            _linkTimer.Tick += (_, _) => PumpLinks();
+        }
+        PumpLinks();
+    }
+
+    private void PumpLinks()
+    {
+        if (_links.Count == 0)
+        {
+            _linkTimer?.Stop();
+            return;
+        }
+        if (_closing || !_depsReady || _linkRunning || _fetcher.Busy || _setupOpen)
+        {
+            _linkTimer?.Start();   // 지금은 바빠서 조금 뒤에 다시
+            return;
+        }
+        _linkTimer?.Stop();
+        RunLink(_links.Dequeue());
+    }
+
+    private bool _linkRunning;
+
+    private async void RunLink(string url)
+    {
+        _linkRunning = true;
+        try
+        {
+            _urlEdit.Text = url;
+            SetPending();
+            await FetchAsync();
+        }
+        catch (Exception)
+        {
+            // 불러오기 실패는 FetchAsync 안에서 이미 알린다
+        }
+        finally
+        {
+            _linkRunning = false;
+            if (_links.Count > 0) _linkTimer?.Start();
+        }
     }
 
     public void RaiseWindow()
@@ -449,7 +507,10 @@ public sealed partial class MainWindow
         _noticeBox.IsVisible = hasNotice || _bFetchLog.IsVisible;
     }
 
-    public async void Fetch(bool forcePlaylist = false)
+    public async void Fetch(bool forcePlaylist = false) => await FetchAsync(forcePlaylist);
+
+    /// <summary>불러오기부터 설정 창·바로 받기까지 끝나면 완료되는 Task.</summary>
+    private async Task FetchAsync(bool forcePlaylist = false)
     {
         var url = (_urlEdit.Text ?? "").Trim();
         if (url.Length == 0)
@@ -489,7 +550,7 @@ public sealed partial class MainWindow
         _statusMsg.Text = T("영상 정보를 불러오는 중… (Esc로 취소)");
         var res = await _fetcher.FetchAsync(url, _deps, playlist, _settings.CookiesBrowser);
         if (res == null || _closing) return;   // 취소됨
-        if (res.Info != null) OnInfo(res.Info, res.Url);
+        if (res.Info != null) await OnInfo(res.Info, res.Url);
         else OnInfoFailed(res.Error ?? "", res.Log);
     }
 
@@ -511,7 +572,7 @@ public sealed partial class MainWindow
         _fetchBar.IsVisible = false;
     }
 
-    private async void OnInfo(MediaInfo info, string url)
+    private async Task OnInfo(MediaInfo info, string url)
     {
         // 채널 주소면 '동영상' 탭으로 한 번 더
         if (info.Kind == "playlist" && info.NestedTabs && !_channelRetry && ChannelRe.IsMatch(url))
@@ -705,7 +766,11 @@ public sealed partial class MainWindow
         var subUrl = item.SubscribeUrl();
         var dlg = new DownloadSetupDialog(item.Info, s, _subLangs, _subAuto, _dubLang, _tagState, _vtagState,
             subUrl == null ? null : () => Subscribe(subUrl, item.Info.Title));
-        if (!await dlg.ShowFor(this)) return;
+        bool ok;
+        _setupOpen = true;
+        try { ok = await dlg.ShowFor(this); }
+        finally { _setupOpen = false; }
+        if (!ok) return;
         // 형식·화질·포맷·저장 위치는 다음에도 쓰도록 기억 (위쪽 툴바와 같은 값)
         s.Mode = dlg.Mode;
         s.MaxHeight = dlg.VideoHeight;

@@ -11,7 +11,7 @@ namespace Acortube.UI;
 public sealed class SettingsDialog : DialogWindow
 {
     private readonly Settings _s;
-    private readonly ComboBox _lang, _nameCombo, _cookies;
+    private readonly ComboBox _lang, _theme, _nameCombo, _cookies;
     private readonly TextBox _dir, _nameEdit, _rate, _subDefault;
     private readonly Stepper _concurrent, _subsInterval;
     private readonly CheckBox _meta, _audioTags, _audioClean, _compat, _overwrite, _delPartials, _subDefaultAuto,
@@ -32,6 +32,16 @@ public sealed class SettingsDialog : DialogWindow
         _lang = new ComboBox { ItemsSource = langNames, SelectedIndex = Math.Max(0, _langCodes.IndexOf(settings.Language)), MinWidth = 220 };
         body.Children.Add(Kit.Group(T("언어 / Language"), Kit.FormRow(T("표시 언어"), _lang),
             Kit.Hint(T("언어는 프로그램을 다시 시작하면 바뀌어요."), 150)));
+
+        // 화면 (테마)
+        _theme = new ComboBox
+        {
+            ItemsSource = new[] { T("어두운 테마"), T("밝은 테마"), T("시스템 설정 따라가기") },
+            SelectedIndex = Math.Max(0, Array.IndexOf(Settings.Themes, settings.Theme)), MinWidth = 220,
+        };
+        _theme.SelectionChanged += (_, _) => App.ApplyTheme(Settings.Themes[Math.Max(0, _theme.SelectedIndex)]);   // 고르면 바로 미리 보기
+        Closed += (_, _) => App.ApplyTheme(_s.Theme);   // [취소]면 원래 테마로 (저장했으면 새 테마 그대로)
+        body.Children.Add(Kit.Group(T("화면"), Kit.FormRow(T("테마"), _theme)));
 
         // 저장
         _dir = new TextBox { Text = settings.DownloadDir };
@@ -110,6 +120,9 @@ public sealed class SettingsDialog : DialogWindow
             Kit.FormRow(T("쿠키 가져올 브라우저"), _cookies),
             Kit.Hint(T("평소에는 '사용 안 함'을 권장해요. 봇 확인이 뜨면 먼저 VPN(Cloudflare WARP 등)을 꺼 보세요. 쿠키가 꼭 필요하면 유튜브에 로그인된 Firefox를 고르세요. Windows의 최신 크롬·엣지·웨일은 쿠키를 암호화해서 읽을 수 없는 경우가 많아요."), 0)));
 
+        // 브라우저 연동 (확장 프로그램 + acortube:// 링크)
+        body.Children.Add(BrowserGroup());
+
         // 기타
         _autoUpdate = Kit.Check(T("시작할 때 yt-dlp 자동 업데이트"), settings.AutoUpdateYtdlp);
         _clipboard = Kit.Check(T("창을 열 때 복사된 유튜브 주소 자동으로 불러오기"), settings.ClipboardAutofetch);
@@ -122,6 +135,49 @@ public sealed class SettingsDialog : DialogWindow
         SetBody(new ScrollViewer { Content = body });
         AddOk(T("저장"), Save);
         AddCancel();
+    }
+
+    private Control BrowserGroup()
+    {
+        var extDir = DeepLink.ExtensionDir();
+        var children = new List<Control>
+        {
+            Kit.Text(T("크롬·엣지·웨일에 Acortube 확장 프로그램을 넣으면, 유튜브 영상 페이지의 [Acortube] 버튼이나 오른쪽 클릭 → [Acortube로 보내기]로 바로 받을 수 있어요. '바로 받기'가 꺼져 있으면 설정 창이 먼저 떠요."), "small", wrap: true),
+            Kit.Text(T("넣는 방법: 브라우저 주소창에 chrome://extensions (엣지는 edge://extensions, 웨일은 whale://extensions) → [개발자 모드] 켜기 → [압축해제된 확장 프로그램을 로드합니다] → 아래 [확장 프로그램 폴더 열기]로 열린 폴더를 고르세요."), "small", wrap: true),
+        };
+        var openBtn = Kit.Btn(T("확장 프로그램 폴더 열기"), "ghost", extDir, () =>
+        {
+            if (extDir != null) Utils.RevealInExplorer(extDir);
+        });
+        openBtn.IsEnabled = extDir != null;
+        var row = Kit.Row(8, openBtn);
+        if (OperatingSystem.IsWindows())
+        {
+            var status = Kit.Text("", "small", wrap: true);
+            void Refresh()
+            {
+                var exe = DeepLink.RegisteredExe();
+                status.Text = exe != null && File.Exists(exe)
+                    ? T("acortube:// 링크를 여는 프로그램: ") + exe
+                    : T("acortube:// 링크가 아직 연결되지 않았어요. [이 프로그램으로 연결]을 눌러 주세요.");   // 보통은 켤 때 자동으로 연결된다
+            }
+            var linkBtn = Kit.Btn(T("이 프로그램으로 연결"), "ghost", T("브라우저에서 보낸 영상을 지금 실행 중인 이 Acortube가 받게 해요."), () =>
+            {
+                if (OperatingSystem.IsWindows() && Environment.ProcessPath is { } exe) DeepLink.EnsureRegistered(exe, force: true);
+                Refresh();
+            });
+            row.Children.Add(linkBtn);
+            Refresh();
+            children.Add(row);
+            children.Add(status);
+        }
+        else
+        {
+            children.Add(row);
+        }
+        if (extDir == null)
+            children.Add(Kit.Text(T("확장 프로그램 폴더를 찾지 못했어요. 프로그램을 다시 설치해 주세요."), "error", wrap: true));
+        return Kit.Group(T("브라우저 연동"), children.ToArray());
     }
 
     private async void Browse()
@@ -139,6 +195,7 @@ public sealed class SettingsDialog : DialogWindow
     {
         var s = _s;
         s.Language = _langCodes[Math.Max(0, _lang.SelectedIndex)];
+        s.Theme = Settings.Themes[Math.Max(0, _theme.SelectedIndex)];
         var dir = (_dir.Text ?? "").Trim();
         if (dir.Length > 0) s.DownloadDir = dir;
         var tpl = (_nameEdit.Text ?? "").Trim();

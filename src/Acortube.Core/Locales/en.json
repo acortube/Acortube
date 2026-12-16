@@ -473,5 +473,19 @@
 "바로 받기 켬 - 링크를 붙여넣으면 위 설정으로 바로 받아요": "Instant download on - pasted links download right away with the settings above",
 "재생목록 · {n}개": "Playlist · {n} items",
 "받을 수 없는 영상이에요": "This video can't be downloaded",
-"새 영상이 올라오면 정해 둔 설정으로 자동으로 받아요.": "New videos are downloaded automatically with the chosen settings."
+"새 영상이 올라오면 정해 둔 설정으로 자동으로 받아요.": "New videos are downloaded automatically with the chosen settings.",
+  "브라우저 연동": "Browser integration",
+  "크롬·엣지·웨일에 Acortube 확장 프로그램을 넣으면, 유튜브 영상 페이지의 [Acortube] 버튼이나 오른쪽 클릭 → [Acortube로 보내기]로 바로 받을 수 있어요. '바로 받기'가 꺼져 있으면 설정 창이 먼저 떠요.": "Add the Acortube extension to Chrome, Edge or Whale to download with the [Acortube] button on YouTube video pages, or right-click → [Send to Acortube]. If Instant download is off, the settings window opens first.",
+  "넣는 방법: 브라우저 주소창에 chrome://extensions (엣지는 edge://extensions, 웨일은 whale://extensions) → [개발자 모드] 켜기 → [압축해제된 확장 프로그램을 로드합니다] → 아래 [확장 프로그램 폴더 열기]로 열린 폴더를 고르세요.": "How to add it: open chrome://extensions (Edge: edge://extensions, Whale: whale://extensions) → turn on [Developer mode] → [Load unpacked] → choose the folder opened by [Open extension folder] below.",
+  "확장 프로그램 폴더 열기": "Open extension folder",
+  "acortube:// 링크를 여는 프로그램: ": "acortube:// links open in: ",
+  "acortube:// 링크가 아직 연결되지 않았어요. [이 프로그램으로 연결]을 눌러 주세요.": "acortube:// links are not set up yet. Press [Use this app for links].",
+  "이 프로그램으로 연결": "Use this app for links",
+  "브라우저에서 보낸 영상을 지금 실행 중인 이 Acortube가 받게 해요.": "Videos sent from the browser will open in this copy of Acortube.",
+  "확장 프로그램 폴더를 찾지 못했어요. 프로그램을 다시 설치해 주세요.": "The extension folder was not found. Please reinstall the app.",
+  "화면": "Appearance",
+  "테마": "Theme",
+  "어두운 테마": "Dark",
+  "밝은 테마": "Light",
+  "시스템 설정 따라가기": "Follow system setting"
 }
